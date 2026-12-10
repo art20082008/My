@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Малевич — кейс о проектировании и сборке рабочего приложения для лаунж-бара.">
+  <title>Малевич — Артём Абдусалямов</title>
+  <link rel="stylesheet" href="portfolio.css">
+  <style>
+    :root { color-scheme: dark; --ink: #f4f1eb; --muted: #b6b2aa; --line: #ffffff32; --accent: #ffca68; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 78% 12%, #25221e, transparent 55rem), #10100f; color: var(--ink); }
+    a { color: inherit; text-underline-offset: 4px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .top, footer { padding-block: 18px; border-bottom: 1px solid var(--line); }
+    .bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+    .meta { font: .76rem/1.5 ui-monospace, monospace; color: var(--muted); letter-spacing: .045em; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1 { font-size: clamp(3.5rem, 13vw, 12rem); font-weight: 800; line-height: .96; letter-spacing: -.085em; }
+    .hero-title { position: relative; justify-self: start; }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-title.is-revealing .title-letter {
+        position: relative;
+        animation: letter-in 120ms step-start var(--letter-delay) both;
+      }
+      .hero-title.is-revealing .title-letter::after {
+        content: "";
+        position: absolute;
+        inset-block: .2em;
+        inset-inline-start: 100%;
+        width: .025em;
+        background: var(--accent);
+        animation: typing-caret 120ms linear var(--letter-delay) both;
+      }
+      .hero-title.is-revealing .title-echo { visibility: hidden; }
+      @keyframes letter-in {
+        from { visibility: hidden; }
+        to { visibility: visible; }
+      }
+      @keyframes typing-caret {
+        from { opacity: 0; }
+        1% { opacity: 1; }
+        to { opacity: 0; }
+      }
+    }
+    .title-echo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: var(--accent);
+      clip-path: inset(42% 0 43%);
+      opacity: var(--title-flash, 0);
+      transform: translateX(var(--title-shift, 0px));
+      transition: transform .22s ease-out, opacity .28s ease-out;
+    }
+    .title-echo--lower {
+      clip-path: inset(72% 0 21%);
+      color: #a5b9ca;
+      transform: translateX(calc(-.6 * var(--title-shift, 0px)));
+    }
+    h2 { font-size: var(--section-heading); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-content: end;
+      min-height: max(360px, calc(100svh - 63px));
+      padding-block: clamp(24px, 5vw, 72px);
+      padding-inline: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+    }
+    .hero .meta { color: var(--accent); margin-bottom: 14px; }
+    .hero-copy { margin-block: 24px; display: flex; gap: 18px 36px; justify-content: space-between; align-items: end; flex-wrap: wrap; }
+    .hero-copy p { max-width: 49ch; font-size: clamp(1rem, 2vw, 1.3rem); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+    .art { position: absolute; inset: 0; z-index: -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "art"; overflow: hidden; background: #201c17; }
+    .art::after { content: ""; grid-area: art; z-index: 1; background: linear-gradient(0deg, #10100f 2%, #10100f9e 47%, #10100f24 100%), repeating-linear-gradient(0deg, #10100f24 0 1px, transparent 1px 4px); }
+    .art img, .strip { grid-area: art; width: 100%; height: 100%; min-height: 0; }
+    .art img { object-fit: cover; object-position: center; filter: brightness(.92); }
+    .strip { pointer-events: none; clip-path: inset(var(--top) 0 var(--bottom)); animation: drift 4.5s ease-in-out 2 alternate both; animation-delay: var(--delay); }
+    .strip img { filter: brightness(.96) saturate(.83); transform: translateX(var(--tear, 0px)); transition: transform .42s cubic-bezier(.2,.7,.25,1); }
+    @keyframes drift { from { transform: translateX(-1%); } to { transform: translateX(2%); } }
+    .stages { position: sticky; top: 0; z-index: 2; background: #10100ff5; border-block: 1px solid var(--line); }
+    .stage-links { display: flex; gap: 4px; overflow-x: auto; padding: 6px 4px; }
+    .stage-links a { flex: none; padding: 10px 12px; text-decoration: none; border-bottom: 1px solid transparent; }
+    .stage-links a:hover, .stage-links a[aria-selected="true"] { color: var(--accent); border-color: currentColor; }
+    .panel { padding-block: clamp(32px, 6vw, 84px); border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+    .panel > * + * { margin-top: 24px; }
+    .panel p, .panel ul, .panel ol { max-width: 70ch; }
+    .panel p + p { margin-top: 12px; }
+    .panel li + li { margin-top: 7px; }
+    .panel .iteration-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 16px;
+      max-width: none;
+      padding: 0;
+      list-style: none;
+      counter-reset: iteration;
+    }
+    .panel .iteration-steps li { margin: 0; padding: 20px; border: 1px solid var(--line); background: #191816; counter-increment: iteration; }
+    .iteration-steps li::before { content: counter(iteration, decimal-leading-zero); display: block; margin-bottom: 8px; color: var(--accent); font: 700 .85rem/1.2 ui-monospace, monospace; }
+    .iteration-steps strong { display: block; margin-bottom: 4px; }
+    @media (max-width: 900px) { .panel .iteration-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .panel .iteration-steps { grid-template-columns: 1fr; grid-auto-rows: auto; } }
+    #iterations h3, #research > h3, #problem > h3 {
+      margin-top: clamp(32px, 5vw, 64px);
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--accent);
+    }
+    .finding { padding: 16px 20px; border-inline-start: 3px solid var(--accent); background: #201c17; }
+    .panel .metric-finding {
+      position: relative;
+      max-width: 76ch;
+      padding: clamp(20px, 4vw, 36px);
+      border: 1px solid #ffca6860;
+      background: linear-gradient(110deg, #342719, #191816 60%, #282b2d);
+      box-shadow: 0 0 28px #ffca681c;
+    }
+    .metric-finding strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      line-height: 1.2;
+    }
+    .metric-finding::before, .metric-finding::after {
+      content: "";
+      position: absolute;
+      inset-block: 15%;
+      width: 3px;
+      background: linear-gradient(transparent, currentColor, transparent);
+      box-shadow: 0 0 14px currentColor;
+      pointer-events: none;
+    }
+    .metric-finding::before { inset-inline-start: 0; color: var(--accent); }
+    .metric-finding::after { inset-inline-end: 0; color: #a5b9ca; }
+    @media (prefers-reduced-motion: no-preference) {
+      .panel.is-entering .metric-finding::before,
+      .panel.is-entering .metric-finding::after { animation: metric-glint 2.1s ease-in-out both; }
+      .panel.is-entering .metric-finding::after { animation-delay: .2s; }
+      @keyframes metric-glint {
+        0%, 48%, 100% { opacity: .7; }
+        22%, 72% { opacity: 1; }
+        36%, 59% { opacity: .45; }
+      }
+    }
+    .research-jobs { max-width: 76ch; margin-bottom: 0; }
+    .research-jobs dt { font-weight: 800; }
+    .research-jobs dd { margin: 4px 0 0; }
+    .research-jobs dd + dt { margin-top: 16px; }
+    .panel figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    figcaption { color: var(--muted); margin-top: 9px; }
+    .screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .panel.is-entering { animation: enter .36s ease-out both; }
+    @keyframes enter { from { opacity: .15; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 620px) { .screens { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .strip, .panel.is-entering { animation: none; } .strip img { transform: none; transition: none; } .title-echo { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap bar"><a href="index.html">← Все работы</a><span class="meta">Артём Абдусалямов</span></div></header>
+  <main>
+    <div class="hero">
+      <p class="meta">Вайб-кодинг / Windows / Октябрь 2026</p>
+      <h1 class="hero-title is-revealing" aria-label="Малевич"><span aria-hidden="true"><span class="title-letter" style="--letter-delay:0ms">М</span><span class="title-letter" style="--letter-delay:120ms">а</span><span class="title-letter" style="--letter-delay:240ms">л</span><span class="title-letter" style="--letter-delay:360ms">е</span><span class="title-letter" style="--letter-delay:480ms">в</span><span class="title-letter" style="--letter-delay:600ms">и</span><span class="title-letter" style="--letter-delay:720ms">ч</span></span><span class="title-echo" aria-hidden="true">Малевич</span><span class="title-echo title-echo--lower" aria-hidden="true">Малевич</span></h1>
+      <div class="hero-copy">
+        <p>Приложение для лаунж-бара. Помогает вести несколько кальянов одновременно, следить за остатками вкусов и собирать заявки.</p>
+        <div class="links">
+          <a href="https://www.figma.com/design/fzWeFO3XIJDTq8egBVBvJ8/?node-id=156-7900">Макеты в Figma ↗</a>
+          <a href="https://github.com/art20082008/kalyan-desk">Репозиторий ↗</a>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img src="assets/vibe-glitch.png" alt="">
+        <div class="strip" style="--top:12%;--bottom:76%;--delay:-2s" aria-hidden="true"><img src="assets/vibe-glitch.png" alt=""></div>
+        <div class="strip" style="--top:29%;--bottom:67%;--delay:-1s" aria-hidden="true"><img src="assets/vibe-glitch.png" alt=""></div>
+        <div class="strip" style="--top:45%;--bottom:37%;--delay:-5s" aria-hidden="true"><img src="assets/vibe-glitch.png" alt=""></div>
+        <div class="strip" style="--top:77%;--bottom:13%;--delay:-3s" aria-hidden="true"><img src="assets/vibe-glitch.png" alt=""></div>
+        <div class="strip" style="--top:91%;--bottom:6%;--delay:-4s" aria-hidden="true"><img src="assets/vibe-glitch.png" alt=""></div>
+      </div>
+    </div>
+    <nav class="stages" aria-label="Этапы кейса">
+      <div class="stage-links wrap">
+        <a href="#context">Контекст</a>
+        <a href="#problem">Проблема</a>
+        <a href="#research">Исследование</a>
+        <a href="#design">Проектирование</a>
+        <a href="#solution">Проверка гипотезы</a>
+        <a href="#iterations">Промежуточные результаты</a>
+      </div>
+    </nav>
+    <div class="wrap">
+      <section class="panel" id="context">
+        <h2>Контекст</h2>
+        <p><strong>«Малевич» — рабочее приложение для кальянных мастеров и управляющих лаунж-бара.</strong> Идея выросла из моего опыта в обеих ролях. Как мастер я следил за кальянами в зале и остатками вкусов. Как управляющий обучал новых сотрудников и отвечал за то, чтобы команда соблюдала порядок проверок на смене.</p>
+        <p>В первую версию вошли три раздела — план зала с таймерами, кальянная полка с остатками и заявками, история смены. Первую сборку для Windows я проверил на реальной смене.</p>
+        <p><strong>Моя роль.</strong> Я определил требования, спроектировал сценарии и интерфейс в Figma, написал ТЗ для Cursor и тестировал сборки. Код генерировал ИИ, а я проверял его работу и формулировал правки перед следующей итерацией.</p>
+        <p><strong>Инструменты</strong> · Figma, Cursor, Electron, Vite, React и TypeScript.</p>
+      </section>
+      <section class="panel" id="problem">
+        <h2>Проблема</h2>
+        <h3>К какому столу идти первым?</h3>
+        <p>На загруженной смене я мог вести 10–15 кальянов одновременно. Иногда на одном столе стояло несколько кальянов, заказанных в разное время. Я запускал отдельные секундомеры в телефоне. Они показывали только прошедшее время. Чтобы понять, к какому столу пора подойти, приходилось отвлекаться от гостей и сверять показания.</p>
+        <p>Опытные коллеги часто ориентировались по ощущениям. В потоке заказов и к концу смены легко потерять счёт времени. Если задержаться с проверкой, кальян мог остыть, а попытка вернуть жар — испортить вкус. Иногда приходилось готовить кальян заново.</p>
+        <h3>Как понять, соблюдает ли команда тайминги?</h3>
+        <p>Когда я стал управляющим, новым мастерам объясняли порядок устно: первый подход через восемь минут, дальше — каждые 25 минут. Физические таймеры приходилось вручную перезапускать для каждой проверки, поэтому со временем их оставили только для прогрева.</p>
+        <p>Даже в спокойную смену мастер мог отложить проверку, если считал, что кальян ещё хорошо курится. Чтобы понять, когда он действительно подошёл к столу, пришлось бы вручную сопоставлять заказ и запись с камер. У нас не было метрики времени подхода.</p>
+        <h3>Как не потерять закончившийся вкус до заявки?</h3>
+        <p>Заявку собирали раз в неделю, перебирая 200–300 позиций. Если пустой контейнер возвращали на полку, следующая смена видела знакомую упаковку и могла принять её за запас. Так вкус выпадал из заявки, пока кто-нибудь снова не открывал контейнер.</p>
+        <p>Новому мастеру нужно было запомнить расположение вкусов, познакомиться с ароматами и понять, какие из них сочетаются. У опытных мастеров были свои привычные сочетания, поэтому часть ассортимента оставалась незнакомой даже команде.</p>
+      </section>
+      <section class="panel" id="research">
+        <h2>Исследование</h2>
+        <h3>Наблюдения со смен</h3>
+        <p>Требования сформулировал на основе своего опыта мастера и управляющего. На загруженной смене мастеру нужно быстро понять, какой кальян проверить первым. Как управляющий я увидел, что даже при небольшой загрузке проверку могли отложить, а фактическое время подхода было трудно восстановить.</p>
+        <p>На полке информация терялась при передаче смены. Когда пустой контейнер возвращали на место, следующий мастер узнавал об этом только при открытии. Среди 200–300 позиций закончившийся вкус мог выпасть из еженедельной заявки. Стажёрам также было сложно ориентироваться в ассортименте и подбирать сочетания для гостей.</p>
+        <h3>Jobs to Be Done (JTBD)</h3>
+        <dl class="finding research-jobs">
+          <dt>Мастер · Проверки на смене</dt>
+          <dd>Когда у меня несколько активных кальянов, я хочу сразу понять, какой пора проверить и на каком он столе, чтобы вовремя подойти к гостю.</dd>
+          <dt>Мастер · Остатки на полке</dt>
+          <dd>Когда вкус заканчивается на смене, я хочу сразу отметить это, чтобы следующая смена знала об остатках, а вкус попал в заявку.</dd>
+          <dt>Управляющий · Контроль смены</dt>
+          <dd>Когда я разбираю смену, я хочу видеть, сколько времени прошло от сигнала до подтверждения проверки, чтобы обсуждать с командой конкретные задержки.</dd>
+        </dl>
+        <h3>Гипотезы</h3>
+        <ul>
+          <li><strong>Таймеры.</strong> Если сигнал показывает стол и конкретный кальян, мастер сможет быстрее понять, куда идти, даже когда занят другим заказом.</li>
+          <li><strong>Контроль смены.</strong> Если фиксировать время сигнала и подтверждения проверки, управляющий сможет видеть задержки и обсуждать с командой конкретные случаи.</li>
+          <li><strong>Полка.</strong> Если мастер отмечает закончившийся вкус прямо на смене, отметка сохранится до сбора еженедельной заявки.</li>
+        </ul>
+        <h3>Что проверял на первой сборке</h3>
+        <p>Первую версию проверил на реальной смене. Для проверки выделил три критерия.</p>
+        <ul>
+          <li>Мастер замечает сигнал издалека и находит нужный стол, даже если несколько проверок назначены почти одновременно.</li>
+          <li>В отчёте можно увидеть время от сигнала до подтверждения проверки и отследить пропуски за смену.</li>
+          <li>Стоп-лист виден сразу, а заявку можно собрать по отметкам на полке.</li>
+        </ul>
+      </section>
+      <section class="panel" id="design">
+        <h2>Проектирование</h2>
+        <p>Основной экран — план зала. На столе может быть несколько кальянов, у каждого свой таймер. При проверке карточка мигает до подтверждения, а приложение подаёт системный звук Windows.</p>
+        <h3>От первой сборки к версии 0.2.0</h3>
+        <ol class="iteration-steps" role="list">
+          <li><strong>Спроектировал сценарии</strong> Определил базовые функции и собрал макеты трёх разделов на основе дизайн-системы Inflavo.</li>
+          <li><strong>Собрал первую версию</strong> Описал экраны, состояния и сценарии в ТЗ для Cursor.</li>
+          <li><strong>Вернулся в Figma</strong> Сверил скриншоты сборки с макетами и отметил визуальные расхождения.</li>
+          <li><strong>Обновил ТЗ в Cursor</strong> Перенёс правки из Figma и проверил их в следующей сборке.</li>
+          <li><strong>Проверил на смене</strong> Протестировал приложение в лаунж-баре, исправил ошибки и доработал таймеры.</li>
+          <li><strong>Выпустил версию 0.2.0</strong> Выложил обновлённую версию в GitHub и собрал архив для Windows.</li>
+        </ol>
+        <p class="finding">Сверка с макетами и тест на смене дали два повода вернуться к ТЗ. Сначала я поправил интерфейс, затем доработал поведение таймеров по результатам использования.</p>
+        <figure><a href="assets/vibe-alert.webp"><img src="assets/vibe-alert.webp" loading="lazy" alt="Визуальное состояние карточки при срабатывании таймера"></a><figcaption>Алерт остаётся на экране до подтверждения.</figcaption></figure>
+      </section>
+      <section class="panel" id="solution">
+        <h2>Проверка гипотезы</h2>
+        <p>Я проверял, помогает ли план зала с отдельными таймерами вовремя подходить к кальянам на загруженной смене.</p>
+        <ul>
+          <li><strong>Ведение кальянов.</strong> План зала, независимые таймеры, настраиваемые интервалы и алерты.</li>
+          <li><strong>Полка.</strong> Учёт 200–300 позиций, остатки, стоп-лист и заявки на пополнение.</li>
+          <li><strong>История.</strong> Отчёт о смене и время реакции на алерты.</li>
+        </ul>
+        <p>По наблюдениям автора во время работы с приложением, кальяны перестали оставаться без внимания. Версия 0.2.0 вышла 28 октября 2026 года одним архивом для Windows.</p>
+        <p class="metric-finding"><strong>Появилась измеримая метрика — время подхода к кальяну.</strong> В отчёте можно отслеживать, сколько времени прошло от сигнала таймера до подтверждения проверки мастером.</p>
+        <figure><a href="assets/vibe-floor.webp"><img src="assets/vibe-floor.webp" loading="lazy" alt="План зала с кальянами и таймерами"></a><figcaption>Основной рабочий экран.</figcaption></figure>
+        <div class="screens">
+          <figure><a href="assets/vibe-new.png"><img src="assets/vibe-new.png" loading="lazy" alt="Форма создания кальяна"></a><figcaption>Новый кальян · 0.2.0</figcaption></figure>
+          <figure><a href="assets/vibe-settings.png"><img src="assets/vibe-settings.png" loading="lazy" alt="Настройки интервалов и уведомлений"></a><figcaption>Настройки · 0.2.0</figcaption></figure>
+        </div>
+      </section>
+      <section class="panel" id="iterations">
+        <h2>Промежуточные результаты</h2>
+        <h3>Сервер и админка</h3>
+        <p>После первых тестов локальной версии решили перенести приложение на сервер и добавить админку. Управляющий может следить за ходом смены, оставлять комментарии и оперативно отправлять уведомления мастерам.</p>
+        <div class="screens">
+          <figure><a href="assets/vibe-messages.png"><img src="assets/vibe-messages.png" width="859" height="665" loading="lazy" alt="История уведомлений от администратора"></a><figcaption>Сообщения от управляющего</figcaption></figure>
+          <figure><a href="assets/vibe-notes.png"><img src="assets/vibe-notes.png" width="763" height="488" loading="lazy" alt="Окно создания заметки и список заметок"></a><figcaption>Заметки команды</figcaption></figure>
+        </div>
+        <h3>План зала и прогрев</h3>
+        <p>На плане отобразили фактическое расположение столов. Мастер может запустить отдельный таймер прогрева, а затем перенести кальян на нужный стол и продолжить вести его по таймерам.</p>
+        <figure><a href="assets/vibe-updated-floor.png"><img src="assets/vibe-updated-floor.png" width="1916" height="945" loading="lazy" alt="План зала с номерами столов, таймерами прогрева и предстоящими проверками"></a><figcaption>План зала и таймеры прогрева</figcaption></figure>
+        <figure><a href="assets/vibe-floor-alert.png"><img src="assets/vibe-floor-alert.png" width="1906" height="943" loading="lazy" alt="Стол №6 выделен красным на плане зала, справа видно напоминание о проверке кальяна"></a><figcaption>Сигнал таймера выделяет стол №6 на плане и задачу проверки в списке справа.</figcaption></figure>
+        <h3>Миксы в кальянной полке</h3>
+        <p>При большом ассортименте мастеру сложно помнить все сочетания, а новые сотрудники ещё не знакомы с частью ароматов. Добавили рецепты миксов с поиском по названию, вкусу и бренду. Мастер может быстро предложить гостю сочетание и свериться с пропорциями.</p>
+        <figure><a href="assets/vibe-mixes.png"><img src="assets/vibe-mixes.png" width="1152" height="880" loading="lazy" alt="Каталог миксов с поиском и карточками рецептов, где указаны вкус, бренд, вес и доля каждого ингредиента"></a><figcaption>Рецепты миксов</figcaption></figure>
+        <h3>Гипотеза о лояльности гостей</h3>
+        <p>Если гости смогут самостоятельно посмотреть весь ассортимент заведения, они могут открыть для себя новые ароматы. Влияние такого доступа на лояльность предстоит проверить.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap"><a href="index.html">← Все работы</a></div></footer>
+  <script>
+    const hero = document.querySelector('.hero');
+    const heroTitle = hero.querySelector('.hero-title');
+    const lastTitleLetter = heroTitle.querySelector('.title-letter:last-child');
+    lastTitleLetter.addEventListener('animationend', () => heroTitle.classList.remove('is-revealing'), { once: true });
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const strips = [...hero.querySelectorAll('.strip')].map(strip => ({
+      element: strip,
+      center: (parseFloat(strip.style.getPropertyValue('--top')) + 100 - parseFloat(strip.style.getPropertyValue('--bottom'))) / 200
+    }));
+
+    hero.addEventListener('pointermove', event => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      strips.forEach(({ element, center }, index) => {
+        const proximity = Math.max(0, 1 - Math.abs(y - center) * 4);
+        const shift = Math.min(bounds.width * .05, 60) * proximity * (.45 + Math.abs(x - .5)) * (index % 2 ? -1 : 1);
+        element.style.setProperty('--tear', shift + 'px');
+      });
+      const titleBounds = heroTitle.getBoundingClientRect();
+      const proximity = Math.max(0, 1 - Math.abs(event.clientY - (titleBounds.top + titleBounds.height / 2)) / (titleBounds.height * 1.6));
+      const direction = Math.sin(x * 28 + y * 16);
+      heroTitle.style.setProperty('--title-shift', proximity * direction * 7 + 'px');
+      heroTitle.style.setProperty('--title-flash', String(proximity * (.35 + Math.abs(direction) * .4)));
+    });
+    hero.addEventListener('pointerleave', () => {
+      strips.forEach(({ element }) => element.style.removeProperty('--tear'));
+      heroTitle.style.removeProperty('--title-shift');
+      heroTitle.style.removeProperty('--title-flash');
+    });
+
+    const stageList = document.querySelector('.stage-links');
+    const stageLinks = [...stageList.querySelectorAll('a')];
+    const stages = stageLinks.map(link => document.querySelector(link.hash));
+    stageList.setAttribute('role', 'tablist');
+    stageList.setAttribute('aria-label', 'Этапы кейса');
+
+    function selectStage(index) {
+      stageLinks.forEach((link, position) => {
+        const selected = position === index;
+        link.setAttribute('aria-selected', String(selected));
+        link.tabIndex = selected ? 0 : -1;
+        stages[position].hidden = !selected;
+        stages[position].classList.toggle('is-entering', selected);
+      });
+
+      const tab = stageLinks[index];
+      const bounds = stageList.getBoundingClientRect();
+      const tabBounds = tab.getBoundingClientRect();
+      if (tabBounds.left < bounds.left || tabBounds.right > bounds.right) {
+        stageList.scrollLeft += tabBounds.left - bounds.left - 4;
+      }
+    }
+
+    function syncStage() {
+      const index = stageLinks.findIndex(link => link.hash === location.hash);
+      selectStage(Math.max(0, index));
+      if (index !== -1) stages[index].scrollIntoView();
+    }
+
+    stageLinks.forEach((link, index) => {
+      const panel = stages[index];
+      link.id = 'tab-' + panel.id;
+      link.setAttribute('role', 'tab');
+      link.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', link.id);
+      panel.tabIndex = 0;
+
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        selectStage(index);
+        panel.scrollIntoView();
+      });
+
+      link.addEventListener('keydown', event => {
+        const last = stageLinks.length - 1;
+        const nextIndex = {
+          ArrowLeft: index === 0 ? last : index - 1,
+          ArrowRight: index === last ? 0 : index + 1,
+          Home: 0,
+          End: last
+        }[event.key];
+        if (nextIndex === undefined && event.key !== ' ') return;
+        event.preventDefault();
+        const nextTab = stageLinks[nextIndex ?? index];
+        nextTab.click();
+        nextTab.focus({ preventScroll: true });
+      });
+    });
+    window.addEventListener('hashchange', syncStage);
+    syncStage();
+  </script>
+  <script src="screenshot-viewer.js" defer></script>
+</body>
+</html>

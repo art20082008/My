@@ -1,0 +1,82 @@
+@font-face {
+  font-family: Manrope;
+  src: url("assets/manrope-cyr.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: "Momo Trust Sans";
+  src: url("assets/momo-latin.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+:root {
+  --gutter: clamp(16px, 5vw, 76px);
+  --content-width: 1440px;
+  --section-heading: clamp(2.25rem, 6vw, 5.5rem);
+  --body-font: Manrope, "Momo Trust Sans", system-ui, sans-serif;
+}
+body { font: 500 16px/1.65 var(--body-font); }
+.screenshot-link { cursor: zoom-in; }
+body:has(.screenshot-viewer[open]) { overflow: hidden; }
+.screenshot-viewer {
+  box-sizing: border-box;
+  width: min(96vw, 1640px);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff36;
+  border-radius: 14px;
+  color: #f8f5f1;
+  background: #171615;
+}
+.screenshot-viewer[open] { display: flex; flex-direction: column; }
+.screenshot-viewer::backdrop { background: #000d; }
+.screenshot-toolbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  margin: 0;
+  padding: 10px clamp(8px, 2vw, 16px);
+  border-bottom: 1px solid #ffffff36;
+}
+.screenshot-toolbar strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screenshot-toolbar button {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  color: inherit;
+  background: #ffffff17;
+  font: inherit;
+  cursor: pointer;
+}
+.screenshot-toolbar button:hover,
+.screenshot-toolbar button[aria-pressed="true"] { background: #ffffff35; }
+.screenshot-toolbar button:focus-visible { outline: 2px solid #ffab73; outline-offset: 3px; }
+.screenshot-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.screenshot-scroll:focus-visible { outline: 2px solid #ffab73; outline-offset: -2px; }
+.screenshot-scroll img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 80dvh;
+  margin-inline: auto;
+  border-radius: 0;
+}
+.screenshot-viewer.is-fit-width img { max-height: none; }
+.screenshot-viewer.is-original img { max-width: none; max-height: none; }
+.wrap {
+  width: min(calc(100% - 2 * var(--gutter)), var(--content-width));
+  margin-inline: auto;
+}

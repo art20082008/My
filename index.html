@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Артём Абдусалямов — продуктовый дизайнер. Кейсы Saby, Малевич и PG7.">
+  <title>Артём Абдусалямов — продуктовый дизайнер</title>
+  <link rel="stylesheet" href="portfolio.css">
+  <style>
+    :root { color-scheme: dark; --bg: #161715; --ink: #f3f1e9; --muted: #b7b9ae; --line: #ffffff32; --accent: #e0ed9b; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 22px; border-bottom: 1px solid var(--line); }
+    .top nav, .contacts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .top nav { gap: 20px; }
+    .top a:hover { color: var(--accent); }
+    .hero { position: relative; overflow: clip; min-height: min(790px, 86svh); display: grid; align-content: end; padding-top: 34px; }
+    .portrait { width: clamp(190px, 35vw, 470px); aspect-ratio: 1.04; margin-inline: auto; overflow: hidden; background: #292923; }
+    .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1); }
+    .name-band { position: relative; margin-top: clamp(-75px, -6vw, -30px); overflow: hidden; }
+    .name-track { display: flex; width: max-content; align-items: center; gap: .35em; padding-bottom: .09em; font-size: clamp(57px, 11vw, 175px); line-height: 1; font-weight: 800; letter-spacing: -.085em; white-space: nowrap; transform: translate3d(calc(var(--gutter) - var(--travel, 0px)), 0, 0); }
+    .name-track span { color: var(--accent); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 22px; padding-block: 24px 38px; }
+    .intro p { font-size: clamp(18px, 2.4vw, 27px); }
+    .contacts a, .jump { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; }
+    .contacts a:hover, .jump:hover { background: var(--accent); color: var(--bg); }
+    .works { padding-block: 4px clamp(48px, 7vw, 96px); }
+    .works h2 { margin-bottom: clamp(16px, 3vw, 32px); font-size: var(--section-heading); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 24px; }
+    .project { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #1a1918; }
+    .project-media { aspect-ratio: 4 / 5; overflow: hidden; background: #282a22; border-radius: 11px 11px 0 0; }
+    .project-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+    .project:hover img { transform: scale(1.045); }
+    .project-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: clamp(14px, 2vw, 24px); }
+    .project-caption h3 { font-size: clamp(25px, 3.1vw, 45px); line-height: 1.05; letter-spacing: -.06em; }
+    .project-caption p { grid-column: 1; max-width: 55ch; }
+    .arrow { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; width: 46px; aspect-ratio: 1; font-size: 23px; }
+    .project:hover .arrow { background: #191b15; color: #e9e7dc; }
+    footer { border-top: 1px solid var(--line); padding-block: 24px; }
+    @media (max-width: 670px) {
+      .top { padding-block: 14px; }
+      .top nav { gap: 12px; }
+      .hero { min-height: 0; }
+      .name-band { margin-top: -26px; }
+      .name-track { font-size: clamp(43px, 10vw, 68px); }
+      .gallery { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .portrait { animation: portrait-in .85s cubic-bezier(.2,.75,.25,1) both; }
+      .name-band { animation: title-in .9s .1s cubic-bezier(.2,.75,.25,1) both; }
+      @keyframes portrait-in { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+      @keyframes title-in { from { clip-path: inset(0 0 100%); transform: translateY(20px); } to { clip-path: inset(0); transform: translateY(0); } }
+      .project.is-revealed { animation: project-in .55s ease-out var(--reveal-delay, 0ms) both; }
+      .project:focus-within { animation: none; }
+      @keyframes project-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    }
+    @media (prefers-reduced-motion: reduce) { .name-track { transform: translateX(var(--gutter)); } .project img { transition: none; } .project:hover img { transform: none; } }
+    :root { --bg: #090909; --accent: #ef9b57; }
+    .hero { align-content: center; min-height: 100svh; padding-block: 50px 28px; }
+    .hero-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 96px); }
+    .name-band { position: absolute; inset: 0 0 0 44%; margin: 0; display: grid; align-items: center; pointer-events: none; animation: none; mask-image: linear-gradient(90deg, transparent, #000 17%); }
+    .name-track { gap: 0; padding: 0; font-size: clamp(100px, 15vw, 245px); color: #252321; transform: none; }
+    .name-track > span { color: inherit; padding-inline-end: .4em; }
+    .portrait {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 410px);
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 0;
+      background: #a05228;
+      box-shadow: 0 18px 48px #0008;
+      transform: perspective(900px) translate(var(--photo-x, 0px), var(--photo-y, 0px))
+        rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform .28s ease-out;
+    }
+    .portrait img { border-radius: inherit; object-position: 55% 29%; }
+    .portrait-stage { position: relative; z-index: 1; display: grid; align-items: center; min-height: clamp(470px, 46vw, 660px); min-width: 0; pointer-events: none; }
+    .lanyard-mount { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .lanyard-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+    .has-lanyard .lanyard-canvas { opacity: 1; pointer-events: auto; }
+    .hero:has(.has-lanyard) .portrait { visibility: hidden; }
+    .intro { position: relative; z-index: 2; display: grid; justify-items: start; padding-block: 0; pointer-events: none; }
+    .intro > * { pointer-events: auto; }
+    .intro h1 { max-width: 15ch; font-size: var(--section-heading); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; text-wrap: balance; }
+    .intro .intro-description { max-width: 38ch; color: var(--muted); font-size: clamp(16px, 1.7vw, 21px); }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .skills li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); font-size: .875rem; }
+    .motion-toggle { font: inherit; color: var(--muted); background: transparent; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+    .motion-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+    .project-caption p { color: var(--muted); }
+    .project:hover .arrow { background: var(--accent); color: var(--bg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .name-track { animation: name-marquee 26s linear infinite; }
+      @keyframes name-marquee { to { transform: translateX(-50%); } }
+    }
+    .hero[data-motion-paused] .name-track { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .portrait { transition: none; } .motion-toggle { display: none; } }
+    @media (max-width: 760px) {
+      .hero { padding-top: 42px; }
+      .hero-layout { position: relative; grid-template-columns: minmax(0, 1fr); }
+      .portrait-stage { min-height: clamp(440px, 110vw, 560px); }
+      .lanyard-mount { grid-area: 2 / 1; }
+      .portrait { width: min(100%, 310px); }
+      .name-band { inset: auto 0 0; height: min(400px, 105vw); mask-image: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="top wrap">
+    <a href="#top">Артём Абдусалямов</a>
+    <nav aria-label="Навигация"><a href="#works">Кейсы</a><a href="#contacts">Контакты</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="name-band" aria-hidden="true">
+        <div class="name-track"><span>ARTEM ABDUSALYAMOV ·</span><span>ARTEM ABDUSALYAMOV ·</span></div>
+      </div>
+      <div class="hero-layout wrap">
+      <div class="intro">
+        <h1 id="intro-title">Привет! Я Артём, продуктовый дизайнер.</h1>
+        <p class="intro-description">Проектирую CRM и рабочие приложения. Разбираюсь, как команды выполняют повседневные задачи, и проверяю решения на прототипах.</p>
+        <ul class="skills" aria-label="Навыки" role="list">
+          <li>UX-исследования</li><li>Пользовательские сценарии</li><li>Прототипирование</li><li>Дизайн-системы</li>
+        </ul>
+        <nav class="contacts" id="contacts" aria-label="Контакты">
+          <a href="https://t.me/abdusalyamov_artem" target="_blank" rel="noopener">Написать в Telegram</a>
+          <a href="tel:+79528058414">Позвонить</a>
+          <a href="mailto:abdusalyamov@inbox.ru">Отправить письмо</a>
+          <a href="https://instagram.com/abdusalyamov_design" target="_blank" rel="noopener">Instagram</a>
+        </nav>
+      </div>
+      <div class="portrait-stage" role="img" aria-label="Портрет Артёма Абдусалямова">
+        <div class="portrait" aria-hidden="true"><img src="assets/hero-portrait.jpg" width="1086" height="1448" alt=""></div>
+      </div>
+      <div class="lanyard-mount" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="works" id="works" aria-labelledby="works-title">
+      <div class="wrap">
+        <h2 id="works-title">Кейсы</h2>
+        <div class="gallery">
+          <a class="project" href="saby.html">
+            <div class="project-media"><img src="assets/case-saby.jpg" alt="" loading="lazy"></div>
+            <div class="project-caption"><h3>Saby</h3><span class="arrow" aria-hidden="true">↗</span><p>Каталог и цены в CRM Presto HoReCa</p></div>
+          </a>
+          <a class="project" href="vibe-coding.html">
+            <div class="project-media"><img src="assets/case-vibe.jpg" alt="" loading="lazy"></div>
+            <div class="project-caption"><h3>Малевич</h3><span class="arrow" aria-hidden="true">↗</span><p>План зала, таймеры и кальянная полка для лаунж-бара</p></div>
+          </a>
+          <a class="project" href="pg7.html">
+            <div class="project-media"><img src="assets/case-pg7.jpg" alt="" loading="lazy"></div>
+            <div class="project-caption"><h3>PG7</h3><span class="arrow" aria-hidden="true">↗</span><p>CRM для B2B-клиентов и мобильное приложение для водителей</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="jump" href="#top">Наверх ↑</a>
+    <button type="button" class="motion-toggle" aria-pressed="false">Пауза анимации</button>
+  </footer>
+  <script src="lanyard.js" defer></script>
+  <script>
+    if ('IntersectionObserver' in window) {
+      const caseObserver = new IntersectionObserver(entries => {
+        entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
+          entry.target.style.setProperty('--reveal-delay', index * 90 + 'ms');
+          entry.target.classList.add('is-revealed');
+          caseObserver.unobserve(entry.target);
+        });
+      }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.project').forEach(project => caseObserver.observe(project));
+    }
+
+    const hero = document.querySelector('.hero');
+    const portrait = hero.querySelector('.portrait');
+    const motionToggle = document.querySelector('.motion-toggle');
+    const pointerMotion = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+
+    function resetPortrait() {
+      for (const property of ['--photo-x', '--photo-y', '--tilt-x', '--tilt-y']) {
+        portrait.style.removeProperty(property);
+      }
+    }
+
+    hero.addEventListener('pointermove', event => {
+      if (!pointerMotion.matches || event.pointerType === 'touch' || hero.hasAttribute('data-motion-paused') || hero.querySelector('.has-lanyard')) return;
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      portrait.style.setProperty('--photo-x', x * 32 + 'px');
+      portrait.style.setProperty('--photo-y', y * 24 + 'px');
+      portrait.style.setProperty('--tilt-x', y * -12 + 'deg');
+      portrait.style.setProperty('--tilt-y', x * 16 + 'deg');
+    });
+    hero.addEventListener('pointerleave', resetPortrait);
+    pointerMotion.addEventListener('change', resetPortrait);
+    motionToggle.addEventListener('click', () => {
+      const paused = hero.toggleAttribute('data-motion-paused');
+      motionToggle.setAttribute('aria-pressed', String(paused));
+      if (paused) resetPortrait();
+    });
+  </script>
+</body>
+</html>

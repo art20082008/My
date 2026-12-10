@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="glyph">
+<path id="Back" d="M15 6.5V5C15 3.66667 14.3333 3 13 3H5C3.66667 3 3 3.66667 3 5V13C3 14.3333 3.66667 15 5 15H6.5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#5E5E5E"/>
+<path id="Front" d="M11 9H19C20.3333 9 21 9.66667 21 11V19C21 20.3333 20.3333 21 19 21H11C9.66667 21 9 20.3333 9 19V11C9 9.66667 9.66667 9 11 9Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#5E5E5E"/>
+<path id="Check" d="M12.25 15.25L14.25 17.25L17.75 12.75" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#5E5E5E"/>
+</g>
+</svg>

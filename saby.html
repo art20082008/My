@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Как я пересобрал каталог и карточку товара в CRM Saby Presto для HoReCa.">
+  <title>Saby Presto — Артём Абдусалямов</title>
+  <link rel="stylesheet" href="portfolio.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #121110;
+      --ink: #f8f5f1;
+      --muted: #bbb4ad;
+      --accent: #ff8a42;
+      --line: #ffffff24;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse 60% 650px at 95% 0, #4a2817, transparent),
+                  radial-gradient(ellipse 45% 580px at 0 0, #30302d, transparent), var(--paper);
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    body > header, footer { padding-block: 18px; border-bottom: 1px solid var(--line); }
+    header .wrap, footer .wrap { display: flex; justify-content: space-between; gap: 16px; }
+    header a, footer a { text-decoration: none; }
+    header span, footer span { color: var(--muted); }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: center;
+      min-height: max(360px, calc(100svh - 63px));
+      padding-block: clamp(24px, 5vw, 72px);
+      background: radial-gradient(circle at var(--blinds-pointer-x, 59%) var(--blinds-pointer-y, 49%),
+          var(--blinds-hover-color, transparent), transparent min(400px, 55vw)),
+        repeating-linear-gradient(52deg, transparent 0 42px, #0003 58px 60px),
+        radial-gradient(ellipse at 68% 47%, #59270d, #17110e 62%, #101010 100%);
+    }
+    .hero[data-blinds-hover] { --blinds-hover-color: #f9731680; }
+    .hero-blinds, .hero::after { position: absolute; inset: 0; pointer-events: none; }
+    .hero-blinds { width: 100%; height: 100%; visibility: hidden; }
+    .hero-blinds[data-rendered] { visibility: visible; }
+    .hero::after {
+      content: '';
+      background: linear-gradient(90deg, #121110f2, #121110d4 36%, #12111047 70%, #12111028),
+        linear-gradient(0deg, #121110a8, transparent 27%, transparent 85%, #12111060);
+    }
+    .hero-layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      align-items: center;
+      gap: clamp(24px, 4vw, 64px);
+    }
+    .hero-art { position: relative; aspect-ratio: 1.37; }
+    .hero-art img {
+      position: absolute;
+      display: block;
+      height: auto;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid #ffffff36;
+      border-radius: clamp(8px, 1.2vw, 16px);
+      background: #f4f4f4;
+      box-shadow: 0 16px 42px #0006;
+    }
+    .hero-art .hero-outlets { inset: 0 auto auto 0; width: 95%; aspect-ratio: 1440 / 620; }
+    .hero-art .hero-card { inset: auto 0 0 auto; width: 78%; aspect-ratio: 1200 / 680; }
+    .eyebrow { color: var(--accent); font: .76rem/1.5 ui-monospace, monospace; letter-spacing: .045em; margin: 0 0 14px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 5.25vw, 6rem); line-height: 1.01; letter-spacing: -.065em; max-width: 15em; text-wrap: initial; }
+    h1 span { color: var(--accent); white-space: nowrap; }
+    .hero-copy { margin-top: 24px; display: grid; gap: 18px; }
+    .hero-description { color: var(--ink); max-width: 49ch; font-size: clamp(1rem, 2vw, 1.3rem); }
+    .prototype-links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+    .prototype-links a {
+      text-underline-offset: 4px;
+    }
+    .prototype-links a:hover, .prototype-links a:focus-visible { color: var(--accent); }
+    .stages {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #151311f2;
+      border-block: 1px solid var(--line);
+    }
+    .stage-links {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 6px 4px;
+      scrollbar-width: thin;
+    }
+    .stage-links a { flex: none; padding: 10px 12px; text-decoration: none; border-bottom: 1px solid transparent; }
+    .stage-links a:hover, .stage-links a[aria-selected="true"] { color: var(--accent); border-color: currentColor; }
+    figure { margin: 0; }
+    img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+    .section[hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .section.is-entering { animation: enter .36s ease-out both; }
+      @keyframes enter { from { opacity: .15; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    }
+    .section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(18px, 3vw, 28px);
+      padding-block: clamp(32px, 5vw, 68px);
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 74px;
+    }
+    .section h2 { font-size: var(--section-heading); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; }
+    .section > p, .section > div:not(.comparison):not(.design-gallery):not(.result-gallery):not(.iteration-notes) { max-width: 76ch; }
+    .section p + p, .section p + ul { margin-top: 14px; }
+    .section p, .section li, figcaption { color: var(--muted); }
+    .section ul { padding-left: 1.2em; }
+    .section li + li { margin-top: 8px; }
+    .comparison { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .comparison img { border: 1px solid var(--line); }
+    .result-gallery { display: grid; gap: 32px; }
+    .result-gallery figcaption { padding: 0 0 10px; }
+    .result-gallery figcaption strong { font-size: 1.2rem; }
+    .result-image { display: block; overflow: hidden; cursor: zoom-in; border: 1px solid var(--line); border-radius: var(--radius); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .result-image img { transition: transform .2s ease; }
+      .result-image:hover img { transform: scale(1.06); }
+    }
+    figcaption { padding-top: 12px; font-size: .9rem; }
+    figcaption strong { color: var(--ink); display: block; }
+    blockquote { margin: 22px 0 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--accent); }
+    .workflow { margin: 24px 0 0; padding-left: 1.35em; }
+    .workflow li::marker { color: var(--accent); font-weight: 750; }
+    .research-copy h3, .research-copy h4 { margin-block: 26px 10px; font-size: 1.2rem; }
+    #research .research-copy h3, #design .research-copy h3, .iteration-notes h3 {
+      margin-top: clamp(32px, 5vw, 64px);
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--accent);
+    }
+    .research-highlight { grid-column: 1 / -1; }
+    .research-highlight > p { max-width: 76ch; }
+    .research-hypotheses { margin: 16px 0 0; }
+    .research-highlight blockquote { margin-top: 16px; }
+    .research-metrics {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 4px 0 0;
+    }
+    .research-metrics > div { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); }
+    .research-metrics dt { color: var(--accent); font-size: clamp(1.8rem, 4vw, 3.4rem); line-height: 1.1; font-weight: 750; letter-spacing: -.055em; }
+    .research-metrics dd { margin: 10px 0 0; color: var(--muted); }
+    .research-materials details { border-top: 1px solid var(--line); padding-block: 12px; }
+    .research-materials summary { cursor: pointer; font-weight: 700; }
+    .research-materials summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .research-materials details p { margin-top: 10px; }
+    .research-source { text-underline-offset: 4px; }
+    .iteration-notes { display: grid; gap: clamp(24px, 4vw, 48px); }
+    .iteration-notes article { display: grid; gap: 14px; }
+    .iteration-notes h3 { margin-top: 0; }
+    .comparison-history h3 { font-size: clamp(1.15rem, 2vw, 1.4rem); }
+    .iteration-notes h4 { margin: 8px 0 0; font-size: 1rem; }
+    .iteration-notes p, .iteration-notes figcaption { max-width: 76ch; }
+    .iteration-notes figure { max-width: 1100px; }
+    .iteration-menu-header { aspect-ratio: 1418 / 300; object-fit: cover; object-position: top; }
+    .iteration-card-screens { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; max-width: 900px; }
+    .iteration-card-summary { aspect-ratio: 1200 / 268; object-fit: cover; object-position: top; }
+    .iteration-v5-header { position: relative; }
+    .iteration-v5-header img { aspect-ratio: 1158 / 315; object-fit: cover; object-position: top; }
+    .iteration-v5-header:hover img { transform: none; }
+    .iteration-v5-header::after {
+      content: '';
+      position: absolute;
+      inset: 66.5% 37.5% 14.5% 19.5%;
+      border: 2px solid #d93a19;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .iteration-notes .iteration-detail { width: fit-content; max-width: 100%; }
+    .iteration-detail img { width: auto; max-width: 100%; }
+    .iteration-detail figcaption { max-width: min(100%, 56ch); }
+    .comparison-history { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    .comparison-history article { display: grid; gap: 14px; }
+    .comparison-history figure + figure { margin-top: 6px; }
+    .comparison-card-preview { aspect-ratio: 1158 / 1432; object-fit: cover; object-position: top; }
+    .solution-card-preview { aspect-ratio: 1217 / 1080; object-fit: cover; object-position: top; }
+    .design-gallery { grid-column: 1 / -1; display: grid; gap: 26px; }
+    .design-board {
+      padding: clamp(14px, 3vw, 32px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: radial-gradient(ellipse at top right, #342319, transparent 65%), #1c1a19;
+    }
+    .design-board h3 { margin-bottom: 16px; font-size: clamp(1rem, 2vw, 1.35rem); }
+    .design-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .design-tile, .design-flow li {
+      background: #141312;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-wrap: anywhere;
+    }
+    .design-tile strong { display: block; color: var(--ink); }
+    .design-tile span { color: var(--muted); font-size: .86rem; }
+    .design-tile.is-focus { border-color: var(--accent); }
+    .design-flow { display: grid; gap: 12px; }
+    .design-flow h4 { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
+    .design-flow ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .design-flow li { min-width: 0; margin: 0; font-size: .87rem; }
+    .design-flow li + li { margin-top: 0; }
+    .design-flow .is-switch { color: var(--accent); border-color: #ff8a4260; }
+    .sales-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; list-style: none; margin: 20px 0 0; padding: 0; }
+    .outlet-examples { margin-top: 16px; }
+    .section .sales-flow > li { position: relative; margin: 0; padding: 16px; }
+    .sales-flow > li + li::before { content: '→'; position: absolute; top: 50%; left: -25px; color: var(--accent); transform: translateY(-50%); }
+    .sales-flow strong { font-size: 1.05rem; }
+    .sales-flow span { display: block; margin-top: 6px; }
+    .sales-flow .sales-transition { margin-top: 14px; color: var(--accent); }
+    @media (max-width: 700px) {
+      .sales-flow { grid-template-columns: minmax(0, 1fr); }
+      .sales-flow > li + li::before { content: '↓'; top: -28px; left: 16px; transform: none; }
+    }
+    @media (max-width: 760px) {
+      .hero { min-height: auto; padding-block: 36px 32px; }
+      .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      .hero-art { width: min(100%, 620px); margin-inline: auto; }
+      .hero::after { background: linear-gradient(180deg, #121110e8, #121110c7 44%, #12111035 84%, #12111090); }
+    }
+    @media (max-width: 700px) {
+      header, footer { font-size: .875rem; }
+      .comparison { grid-template-columns: minmax(0, 1fr); }
+      .research-metrics { grid-template-columns: minmax(0, 1fr); }
+      .research-metrics > div { padding: 16px; }
+      .design-grid, .design-flow ol { grid-template-columns: minmax(0, 1fr); }
+      .iteration-card-screens { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="index.html">← Все работы</a>
+      <span>Артём Абдусалямов</span>
+    </div>
+  </header>
+  <main>
+    <div class="hero" id="overview">
+      <canvas class="hero-blinds" aria-hidden="true"></canvas>
+      <div class="wrap hero-layout">
+        <div>
+          <p class="eyebrow">Saby Presto / HoReCa</p>
+          <h1>Каталог для <span>управляющего</span> рестораном</h1>
+          <div class="hero-copy">
+            <p class="hero-description">Пересобрал каталог: собрал цены, остатки и настройки продажи в карточке товара и добавил аналитику продаж по точкам, прайсам и отдельным позициям.</p>
+            <div class="prototype-links">
+              <a href="prototypes/saby/6.0.8/index.html#/points">Интерактивный прототип · версия 6.0.8 ↗</a>
+              <a href="https://www.figma.com/design/TXGlwzCKLolCyCiDhz2gy2/Saby-2?node-id=0-1">Итоговые макеты в Figma ↗</a>
+            </div>
+          </div>
+        </div>
+        <figure class="hero-art">
+          <img class="hero-outlets" src="assets/saby-hero-outlets.png" width="1440" height="620" alt="Список точек продаж в Saby Presto V6.0.6.">
+          <img class="hero-card" src="assets/saby-hero-card.png" width="1200" height="680" alt="Карточка товара в Saby Presto V6.0.6 со сводкой по цене, себестоимости, стоп-листу и остаткам.">
+        </figure>
+      </div>
+    </div>
+    <nav class="stages" aria-label="Этапы кейса">
+      <div class="stage-links wrap">
+        <a href="#context">Контекст</a>
+        <a href="#problem">Проблема</a>
+        <a href="#research">Исследование</a>
+        <a href="#design">Проектирование</a>
+        <a href="#iterations">Итерации</a>
+        <a href="#solution">Решение и результат</a>
+        <a href="#comparison">Было / стало</a>
+      </div>
+    </nav>
+    <div class="wrap gallery">
+      <section class="section" id="context">
+        <h2>Контекст</h2>
+        <div>
+          <p>Saby — CRM с отдельными ролями для разных сотрудников. Presto — решение для HoReCa. Клиенты выбирают его, когда уже используют электронный документооборот Saby и им нужна интеграция с государственными системами.</p>
+          <p>Задача бизнеса — объединить управление процессами в одной системе. Я взялся за каталог по собственной инициативе и самостоятельно прошёл путь от исследования до итогового решения.</p>
+        </div>
+      </section>
+      <section class="section" id="problem">
+        <h2>Проблема</h2>
+        <div>
+          <p>В Saby за каталог и склад могут отвечать разные сотрудники. В ресторане эти задачи часто выполняет один управляющий, которому приходится переключаться между каталогом, складом, меню и ценами.</p>
+          <ul>
+            <li>Я вижу цену. К какому меню и к какой точке продаж она относится?</li>
+            <li>Для какой точки продаж я сейчас составляю меню? Как создать новую точку?</li>
+            <li>Если у меня несколько складов, к какому складу относится показанный остаток? Где посмотреть остатки по каждому складу?</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="research">
+        <h2>Исследование</h2>
+        <div class="research-copy">
+          <p>Я проверял, как управляющие работают с каталогом, ценами и скидками. Где приходится переключаться между разделами и поможет ли им доступ к связанным настройкам из одного места?</p>
+          <h3>Как исследовал</h3>
+          <p>Провёл четыре глубинных интервью с владельцами и управляющими, работающими в Saby. Сопоставил их опыт с ответами на опрос, публичными отзывами и сценариями работы в других системах для HoReCa.</p>
+        </div>
+        <section class="design-board research-highlight" aria-labelledby="research-hypotheses">
+          <h3 id="research-hypotheses">Гипотезы</h3>
+          <p>В опросе проверял, какие связанные разделы пользователям было бы полезно видеть вместе.</p>
+          <ul class="research-hypotheses">
+            <li>Мы предполагаем, что объединение связанных разделов <strong>(Каталог + Цены + Скидки)</strong> повысит понятность системы и скорость выполнения задач, потому что решит проблему частых переключений между разрозненными разделами.</li>
+            <li>Мы предполагаем, что объединение связанных разделов <strong>(Склад + Производство)</strong> повысит понятность системы и скорость выполнения задач, потому что решит проблему частых переключений между разрозненными разделами.</li>
+            <li>Мы предполагаем, что объединение связанных разделов <strong>(Финансы в одном блоке)</strong> повысит понятность системы и скорость выполнения задач, потому что решит проблему частых переключений между разрозненными разделами.</li>
+          </ul>
+        </section>
+        <section class="design-board research-highlight" aria-labelledby="research-jtbd">
+          <h3 id="research-jtbd">Jobs to Be Done (JTBD)</h3>
+          <p>Задача управляющего при настройке продажи блюда.</p>
+          <blockquote>
+            <p>Когда я готовлю блюдо к продаже, я хочу указать состав, задать цену и скидку и проверить, в каком меню оно появится, чтобы вывести его на кассу без лишних переходов между разделами.</p>
+          </blockquote>
+        </section>
+        <dl class="research-metrics" aria-label="Результаты опроса о структуре разделов">
+          <div><dt>70%</dt><dd>хотя бы иногда переключаются между разделами</dd></div>
+          <div><dt>3,97 из 5</dt><dd>средняя оценка удобства текущей структуры</dd></div>
+          <div><dt>4,31 из 5</dt><dd>оценка пользы объединения каталога, цен и скидок</dd></div>
+        </dl>
+        <div class="research-copy">
+          <p>Пользователи привыкли к текущей структуре, но видят пользу в более коротком пути. В открытых ответах также отмечали, что новых сотрудников сложно обучать работе с системой.</p>
+          <h3>Выводы исследования</h3>
+          <p>Если в каталоге будет проще разобраться, к какому меню и точке относится цена и где смотреть остатки по складам, мы ожидаем, что на обучение новых сотрудников будет уходить меньше ресурсов, а число обращений в поддержку CRM по этим вопросам сократится.</p>
+          <h3>Почему начал с карточки товара</h3>
+          <p>Управляющий часто решает задачу вокруг конкретного блюда: проверить остаток, поменять цену или настроить продажу. Поэтому я сохранил структуру разделов, а в карточке собрал сводку и быстрые переходы к связанным настройкам.</p>
+          <div class="research-materials">
+            <h3>Материалы исследования</h3>
+            <details>
+              <summary>Глубинные интервью</summary>
+              <p>Четыре интервью в Zoom по 40–60 минут. Обсуждали первый запуск Presto, настройку каталога и цен, маркировку, скидки и обращения в поддержку. Для отбора искал людей, которые лично настраивали систему или участвовали в её запуске.</p>
+            </details>
+            <details>
+              <summary>Опрос о структуре разделов</summary>
+              <p>Спросил, как часто приходится переключаться между разделами и какие объединения помогли бы в работе. Полезность объединения склада и производства оценили на 4,14 из 5, финансовых разделов — на 4,31 из 5. Более логичная структура упростила бы работу по мнению 79% ответивших.</p>
+              <p>Размер выборки в отчёте не указан.</p>
+            </details>
+            <details>
+              <summary>Публичные отзывы</summary>
+              <p>В подборке за 2025–2026 годы пользователи ценят ЭДО и отчётность в одной системе. В критических отзывах повторяются сложности с маркировкой, остатками и списанием, сбои после обновлений и вопросы о платных модулях.</p>
+            </details>
+            <details>
+              <summary>Сравнение конкурентов</summary>
+              <p>Сравнил отдельные сценарии в Quick Resto и DocsInBox. Смотрел, как тип продукции влияет на поля карточки, как система обозначает маркированные товары и как группирует документы по поставкам.</p>
+            </details>
+            <details>
+              <summary>Гипотезы за рамками каталога</summary>
+              <p>В плане исследования также были мастер первого запуска, объединение госсистем и встроенные подсказки. Эти направления остались за рамками показанного решения по каталогу.</p>
+            </details>
+            <p><a class="research-source" href="https://www.figma.com/design/TXGlwzCKLolCyCiDhz2gy2/Saby-2?node-id=463-4782">Гайд, скринер, анкета и отчёты в Figma ↗</a></p>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="design">
+        <h2>Проектирование</h2>
+        <p>Разобрал путь блюда от каталога до кассы, описал связи между сущностями и проверил, как вынести повседневные действия управляющего в карточку, сохранив правила учёта и продажи.</p>
+        <div class="design-gallery">
+          <figure>
+            <div class="design-board">
+              <h3>Общий сценарий работы с сервисом</h3>
+              <div class="design-flow">
+                <ol>
+                  <li>Открыть каталог с дашборда</li>
+                  <li>Создать карточку блюда</li>
+                  <li>Указать ингредиенты и выход</li>
+                  <li>Настроить цену и добавить в меню</li>
+                  <li>Проверить блюдо на кассе</li>
+                </ol>
+              </div>
+            </div>
+            <figcaption>Основной сценарий на примере «Маргариты». Ветки для маркировки, продажи в розлив и отсутствующего ингредиента разобраны ниже.</figcaption>
+          </figure>
+          <figure>
+            <div class="design-board">
+              <h3>Процессы каталога · AS‑IS / TO‑BE</h3>
+              <div class="design-flow">
+                <div>
+                  <h4>Как было</h4>
+                  <ol>
+                    <li>Создать блюдо в каталоге</li><li class="is-switch">Открыть прайс для цены и меню</li><li class="is-switch">Перейти на склад за остатками</li><li class="is-switch">Отдельно открыть скидки и акции</li><li>Проверить видимость на кассе</li>
+                  </ol>
+                </div>
+                <div>
+                  <h4>Как спроектировал</h4>
+                  <ol>
+                    <li>Открыть карточку блюда</li><li>Проверить цены, меню и точки продаж</li><li>Посмотреть остатки по складам</li><li>Проверить акции и открыть нужную настройку</li><li>Проверить видимость на кассе</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <figcaption>Из карточки видно, где продаётся блюдо и по какой цене. Для подробной настройки можно перейти в связанный раздел.</figcaption>
+          </figure>
+          <figure>
+            <div class="design-board">
+              <h3>Информационная архитектура</h3>
+              <div class="design-grid">
+                <div class="design-tile"><strong>Каталог</strong><span>Справочник товаров и блюд</span></div>
+                <div class="design-tile"><strong>Техкарта</strong><span>Ингредиенты, выход и себестоимость</span></div>
+                <div class="design-tile"><strong>Маркировка</strong><span>Признаки и настройки учёта</span></div>
+                <div class="design-tile"><strong>Прайс</strong><span>Цена продажи по каналу и периоду</span></div>
+                <div class="design-tile is-focus"><strong>Карточка «Маргарита»</strong><span>Данные позиции, сводка и переходы</span></div>
+                <div class="design-tile"><strong>Меню</strong><span>Видимость блюда на кассе</span></div>
+                <div class="design-tile"><strong>Склад</strong><span>Остатки по местам хранения</span></div>
+                <div class="design-tile"><strong>Точка продаж</strong><span>Где доступна позиция</span></div>
+                <div class="design-tile"><strong>Скидки и акции</strong><span>Специальные условия продажи</span></div>
+              </div>
+            </div>
+            <figcaption>У одного блюда может быть своя цена в зале и на доставке. Прайс хранит цены, меню управляет видимостью, а карточка показывает сводку.</figcaption>
+          </figure>
+          <figure>
+            <div class="design-board">
+              <h3>Как изменилось отображение точек продаж</h3>
+              <p>Одна отметка напротив точки не объясняла, в каких меню продаётся товар. В блоке «Продажа» я сгруппировал меню по точкам и показал цену и статус позиции в каждой строке.</p>
+              <div class="design-grid outlet-examples">
+                <div class="design-tile">
+                  <strong>Точка продаж 1</strong>
+                  <ul>
+                    <li>Основное меню · В меню · 135 ₽</li>
+                    <li>Доставка · В меню · 160 ₽</li>
+                    <li>Барное меню · Не в меню · 150 ₽</li>
+                  </ul>
+                </div>
+                <div class="design-tile">
+                  <strong>Точка продаж 2</strong>
+                  <ul>
+                    <li>Основное меню · Не в меню · 150 ₽</li>
+                    <li>Барное меню · Не в меню · 160 ₽</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <figcaption>Товар можно добавить в одно меню или во все прайсы выбранной точки с подтверждением. <a class="research-source" href="https://www.figma.com/design/TXGlwzCKLolCyCiDhz2gy2/Saby-2?node-id=126-1799">Макет в Figma ↗</a></figcaption>
+          </figure>
+          <figure>
+            <div class="design-board">
+              <h3>От списка точек продаж до аналитики прайса</h3>
+              <p>Когда мы разобрались, как отображать точки продаж в карточке товара, добавили отдельные страницы для работы с продажами и статистикой на трёх уровнях.</p>
+              <ol class="sales-flow" aria-label="Переходы от списка точек продаж к прайсу">
+                <li class="design-tile">
+                  <strong>Все точки продаж</strong>
+                  <span>Список точек и аналитика по каждой из них.</span>
+                  <span class="sales-transition">Выбрать точку</span>
+                </li>
+                <li class="design-tile">
+                  <strong>Страница точки</strong>
+                  <span>Прайсы выбранной точки и сводная статистика продаж по каждому прайсу.</span>
+                  <span class="sales-transition">Выбрать прайс</span>
+                </li>
+                <li class="design-tile">
+                  <strong>Страница прайса</strong>
+                  <span>Таблица позиций с ценами и аналитикой продаж.</span>
+                </li>
+              </ol>
+            </div>
+            <figcaption>Управляющий может быстро перейти от общей статистики по точкам к продажам конкретного прайса и его позициям.</figcaption>
+          </figure>
+        </div>
+        <div class="research-copy research-materials">
+          <h3>Подробности проектирования</h3>
+          <details>
+            <summary>Ветки сценария</summary>
+            <p>Отдельно разобрал маркированные товары и продажу в розлив: когда нужно настроить учёт и маркировку и когда потребуется отдельная карточка. В сценарии блюда учёл ситуации, когда ингредиента ещё нет в каталоге или меню и прайс нужно создать.</p>
+          </details>
+          <details>
+            <summary>Состояния карточки</summary>
+            <p>Учёл черновик, сохранённую карточку, несохранённые изменения и загрузку. Разобрал ошибки обязательных полей, предупреждения об отсутствии остатка или меню и ограничения прав на изменение цены и склада.</p>
+          </details>
+          <p><a class="research-source" href="https://www.figma.com/design/TXGlwzCKLolCyCiDhz2gy2/Saby-2?node-id=463-5073">Полная карта и макеты в Figma ↗</a></p>
+        </div>
+        <div class="research-copy">
+          <h3>Выводы проектирования</h3>
+          <p>Разделили каталог на «Справочник» и «Меню и цены». Справочник отвечает за состав позиций, а «Меню и цены» — за то, где, по какой цене и с каким результатом они продаются.</p>
+          <h4>Справочник</h4>
+          <p>Содержит все позиции системы, включая полуфабрикаты и другие составные части. Из этих «кубиков» можно собрать сложное блюдо или коктейль. Позиция также может продаваться в меню самостоятельно.</p>
+          <p>Выделили пять общих признаков: ЕГАИС, «Честный знак», «Меркурий», «Модификатор» и «Скоропорт».</p>
+          <h4>Меню и цены</h4>
+          <p>Меню и прайсы привязали к точкам продаж. Добавили быстрые переходы от списка точек к странице точки и дальше к конкретному прайсу. На каждом уровне появилась своя аналитика: по точкам, по прайсам выбранной точки и по позициям внутри прайса.</p>
+        </div>
+      </section>
+      <section class="section" id="iterations">
+        <h2>Итерации</h2>
+        <p>В V5 первая трудность возникала ещё до редактирования цены. У страницы не было заголовка, по которому управляющий мог бы сразу понять, где находится и с каким прайсом работает.</p>
+        <div class="prototype-links">
+          <a href="https://saby-prototype-v5.vercel.app/catalog">Открыть интерактивный прототип V5 ↗</a>
+        </div>
+        <div class="iteration-notes">
+          <article>
+            <h3>У страницы V5 не было названия над рабочей областью</h3>
+            <p>«Меню и цены» было названием пункта навигации. Над таблицей отображался только мелкий путь. Чтобы понять, какая точка выбрана, какой прайс открыт и к чему относятся цены справа, приходилось сверять боковую панель с хлебными крошками. На уровне списка точек товарная таблица оставалась на месте ещё до выбора точки.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-points.png" aria-label="Увеличить: Точки продаж в V5">
+                <img src="assets/saby-v5-points.png" width="1318" height="301" alt="В V5 над товарной таблицей нет отдельного заголовка. Мелкий путь «Каталог › Меню и цены» расположен выше фильтров, а точки перечислены в боковой панели." loading="lazy">
+              </a>
+              <figcaption><strong>Точки продаж в V5</strong> «Меню и цены» видно только в мелких хлебных крошках над таблицей. Рамки выделяют список точек и товарную таблицу, которая видна до выбора точки.</figcaption>
+            </figure>
+            <p>В V6 список точек, страница точки и страница прайса получили свои заголовки. Каждый экран показывает данные своего уровня. В прайсе над таблицей видно его название, а строкой ниже — к какой точке он относится.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-final-menu.png" aria-label="Увеличить страницу прайса с заголовком в V6">
+                <img class="iteration-menu-header" src="assets/saby-final-menu.png" width="1418" height="945" alt="Над таблицей расположен заголовок «Доставка меню», под ним указан путь с названием «Точка продаж 1»." loading="lazy">
+              </a>
+              <figcaption><strong>Прайс в V6.0.6</strong> «Доставка меню» стоит над таблицей, а «Точка продаж 1» видна в пути сразу под заголовком.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>Категории и теги можно выбирать вместе</h3>
+            <p>В V5 поиск находил позиции по названию, артикулу или штрихкоду. Название раздела в том же поле результата не давало. Например, запрос «Закуски/Сладости» показывал «Ничего не найдено», хотя раздел был в боковой панели. Чтобы сузить список до категории, управляющему нужно было найти её в дереве слева, а затем выбрать быстрый тег над таблицей.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-search.png" aria-label="Увеличить снимок поиска по названию раздела в V5">
+                <img src="assets/saby-v5-search.png" width="1153" height="410" alt="В V5 рамкой выделен запрос «Закуски/Сладости». Слева виден одноимённый раздел, а в таблице показано «Ничего не найдено»." loading="lazy">
+              </a>
+              <figcaption><strong>Поиск в V5</strong> Выделено поле поиска. Запрос по названию существующего раздела не нашёл позиции.</figcaption>
+            </figure>
+            <p>В V6 фильтры «Категории» и «Теги» находятся рядом, а применённые условия видны под панелью фильтров.</p>
+            <p>Например, в меню доставки управляющий выбирает категорию «Кухня» и тег «хит сезона». В демопрайсе остаётся филе судака на гриле. Его цену и остаток видно в той же строке.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v6-menu-filters.png" aria-label="Увеличить пример фильтрации по категории и тегу в V6">
+                <img src="assets/saby-v6-menu-filters.png" width="1158" height="371" alt="Рамки выделяют фильтры «Кухня» и «хит сезона» и найденное филе судака на гриле." loading="lazy">
+              </a>
+              <figcaption><strong>Фильтрация в V6.0.6</strong> Фильтры «Кухня» и «хит сезона» оставили в выдаче филе судака.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>По кнопкам было трудно понять, что добавится</h3>
+            <p>В V5 в панели точки была кнопка «Прайс», а внутри прайса две кнопки «Добавить» выполняли разные действия.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-outlet.png" aria-label="Увеличить: Прайсы выбранной точки">
+                <img src="assets/saby-v5-outlet.png" width="1318" height="292" alt="Красная рамка выделяет кнопку «Прайс» под списком прайсов кафе «Ромашка»." loading="lazy">
+              </a>
+              <figcaption><strong>Прайсы выбранной точки</strong> Подпись «Прайс» не говорит, что кнопка создаёт новый прайс.</figcaption>
+            </figure>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-actions.png" aria-label="Увеличить: Две кнопки «Добавить»">
+                <img src="assets/saby-v5-actions.png" width="1318" height="414" alt="Красными рамками выделены две кнопки «Добавить» в боковой панели и над таблицей." loading="lazy">
+              </a>
+              <figcaption><strong>Две кнопки «Добавить»</strong> Слева кнопка относится к дереву разделов, справа — к позициям прайса.</figcaption>
+            </figure>
+            <p>В V6 на странице точки стоит «Добавить прайс», внутри прайса — «Добавить позиции».</p>
+          </article>
+          <article>
+            <h3>Для лимонада нужно было выбрать тип карточки</h3>
+            <p>Для лимонада по техкарте подходит «Готовая продукция», для покупного — «Товар», а рядом есть «Блюда». Пояснения в V5 помогают. Подписи «готовим сами» и «покупаем готовым» быстрее объяснили бы разницу на знакомом примере.</p>
+            <figure class="iteration-detail">
+              <a class="result-image" href="assets/saby-v5-create.png" aria-label="Увеличить: Выбор типа позиции">
+                <img src="assets/saby-v5-create.png" width="471" height="374" alt="Красная рамка выделяет варианты «Готовая продукция», «Блюда» и «Товар»." loading="lazy">
+              </a>
+              <figcaption><strong>Выбор типа позиции</strong> Отмечены три варианта, между которыми нужно выбрать до создания карточки.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>Цена уступала место аналитике</h3>
+            <p>Глобальное меню, дерево, хлебные крошки и фильтры оставляли таблице меньше места. Серый заголовок «Цена» размером 12 px имел контраст 2,85:1 на белом фоне. До наведения число выглядело как обычный текст, хотя его можно было изменить. После Enter появлялось уведомление с новой ценой и именем прайса.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-price.png" aria-label="Увеличить: До прокрутки">
+                <img src="assets/saby-v5-price.png" width="1046" height="290" alt="Красная рамка выделяет заголовок «Цена» и значения в трёх строках." loading="lazy">
+              </a>
+              <figcaption><strong>До прокрутки</strong> Выделена колонка «Цена». У значений нет постоянной рамки поля ввода.</figcaption>
+            </figure>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-scroll.png" aria-label="Увеличить: После прокрутки">
+                <img src="assets/saby-v5-scroll.png" width="1046" height="290" alt="Красными рамками выделены закреплённый заголовок «Наименование» и видимые заголовки аналитических колонок." loading="lazy">
+              </a>
+              <figcaption><strong>После прокрутки</strong> Заголовок «Наименование» остался слева, а справа видны показатели продаж вместо цены.</figcaption>
+            </figure>
+            <p>Для сценария правки цены стоит закрепить её рядом с названием и яснее обозначить редактирование.</p>
+          </article>
+          <article>
+            <h3>Диалогу добавления нужен явный адресат</h3>
+            <p>Диалог «Добавить позиции в прайс» показывал, какие позиции уже входят в него, и защищал от дублирования. При этом в заголовке не было имени прайса и точки, а уже добавленные позиции занимали начало списка.</p>
+            <figure class="iteration-detail">
+              <a class="result-image" href="assets/saby-v5-add.png" aria-label="Увеличить: Добавление в прайс">
+                <img src="assets/saby-v5-add.png" width="666" height="489" alt="Красные рамки выделяют заголовок без имени прайса и точки и первые строки с пометкой «уже в прайсе»." loading="lazy">
+              </a>
+              <figcaption><strong>Добавление в прайс</strong> Выделены общий заголовок и первые строки, которые уже входят в прайс.</figcaption>
+            </figure>
+            <p>Выбранные точку и прайс можно повторить в заголовке, а список по умолчанию открывать на позициях, доступных для добавления.</p>
+          </article>
+          <article>
+            <h3>Почему пересобрали карточку товара</h3>
+            <p>В V5 блок «Меню и цены» уже помогал управлять прайсами по точкам продаж. При этом быстрая акция, остатки и стоп-лист занимали крупные блоки в верхней части карточки, а техкарта, учёт, характеристики и продажи были во вкладках ниже. Чтобы понять состояние товара, приходилось просматривать несколько блоков, а затем искать нужную вкладку.</p>
+            <p>В превью из прайса повторялись цены, остатки и быстрая акция из полной карточки. Если после проверки цены нужно было посмотреть состав коктейля, добавлялся переход через «Открыть карточку».</p>
+            <div class="iteration-card-screens">
+              <figure>
+                <a class="result-image" href="assets/saby-v5-preview.png" aria-label="Увеличить превью карточки в V5">
+                  <img src="assets/saby-v5-preview.png" width="771" height="984" alt="Боковая панель V5 с блоками «Отображение в меню», «Остаток», «Быстрая акция» и кнопкой «Открыть карточку»." loading="lazy">
+                </a>
+                <figcaption><strong>Превью V5</strong> Цены, остатки и акция. Переход в полную карточку находится внизу.</figcaption>
+              </figure>
+              <figure>
+                <a class="result-image" href="assets/saby-v5-card.png" aria-label="Увеличить полную карточку в разборе V5">
+                  <img src="assets/saby-v5-card.png" width="1158" height="1432" alt="Полная карточка V5 с повторяющимися блоками цен, остатков и акции, а также стоп-листом и вкладкой «Технологическая карта»." loading="lazy">
+                </a>
+                <figcaption><strong>Полная карточка V5</strong> Те же настройки дополнены стоп-листом, техкартой и учётом.</figcaption>
+              </figure>
+            </div>
+            <p>В V6 позиция сразу открывает полную карточку поверх таблицы. Сводка на первом экране показывает цену в меню, себестоимость, статус в стоп-листе и остаток. Характеристики, меню и цены, учёт, техкарта, склад, связанные позиции и продажи получили отдельные разделы с единым оформлением и прямыми переходами из боковой навигации.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-final-card-full.png" aria-label="Увеличить итоговую карточку в разборе" data-screenshot-fit-width>
+                <img class="iteration-card-summary" src="assets/saby-final-card-full.png" width="1200" height="4020" alt="Верх карточки V6.0.6 со сводкой из четырёх показателей и переходами к разделам слева." loading="lazy">
+              </a>
+              <figcaption><strong>Первый экран V6</strong> Сводка отвечает на частые вопросы управляющего, а боковая навигация ведёт к настройкам.</figcaption>
+            </figure>
+            <h4>Признаки товара и теги меню получили свои места</h4>
+            <p>В шапке V5 строка «В меню» объединяла названия точек продаж и теги, а рядом отображались признаки товара. При редактировании приходилось сопоставлять подписи вручную, чтобы понять, к какой точке относится тег и что описывает товар целиком.</p>
+            <figure>
+              <a class="result-image iteration-v5-header" href="assets/saby-v5-card.png" aria-label="Увеличить шапку карточки V5 с тегами и признаками" data-screenshot-fit-width>
+                <img src="assets/saby-v5-card.png" width="1158" height="1432" alt="В шапке карточки V5 признаки стоят рядом со статусом учёта. Строкой ниже в поле «В меню» вместе показаны точки продаж и теги." loading="lazy">
+              </a>
+              <figcaption><strong>Шапка V5</strong> Рамкой выделены «Признаки» и строка «В меню», где вместе перечислены точки и теги.</figcaption>
+            </figure>
+            <p>В V6 признаки остались в «Характеристиках», а теги перенесли в отдельную колонку таблицы «Меню и цены». Прайсы сгруппированы по точкам продаж, и тег виден в строке соответствующего прайса. Перед правкой управляющий сразу видит, где этот тег используется.</p>
+            <figure>
+              <a class="result-image" href="assets/saby-v6-card-tags.png" aria-label="Увеличить таблицу тегов в карточке V6.0.6">
+                <img src="assets/saby-v6-card-tags.png" width="947" height="598" alt="Таблица прайсов в карточке филе судака. Рамки выделяют разные теги основного меню в двух точках продаж." loading="lazy">
+              </a>
+              <figcaption><strong>Теги в таблице V6.0.6</strong> У филе судака в основном меню «Точки продаж 1» стоит тег «хит сезона», а в основном меню кафе «Ромашка» — «весна».</figcaption>
+            </figure>
+            <h4>Почему быстрая акция теперь в «Меню и цены»</h4>
+            <p>В V5 быстрая акция была отдельным блоком карточки. При назначении скидки для точки она распространялась на все её прайсы. Выбрать отдельное меню в этом блоке было нельзя.</p>
+            <p>Решение о скидке управляющий принимает по остатку и динамике продаж. Например, если продажи снизились, а запаса ещё много, стоит сверить продажи по неделям и сравнить периоды, в том числе время действия предыдущих акций. Для этого в карточке выделили раздел «Продажи».</p>
+            <p>Саму акцию перенесли в «Меню и цены», где видны точка и её прайсы. Управляющий может применить скидку ко всей точке или выбрать конкретное меню, например меню доставки.</p>
+            <h4>Где ещё используется позиция</h4>
+            <p>Раздел «Связанные позиции» показывает блюда, в состав которых входит этот товар или модификатор. Перед изменением позиции управляющий может проверить, какие блюда она затронет.</p>
+          </article>
+        </div>
+      </section>
+      <section class="section" id="solution">
+        <h2>Решение и результат</h2>
+        <div>
+          <p>Сохранил существующую иерархию системы и сделал карточку товара точкой входа в частые сценарии. С неё можно посмотреть остатки по складам и меню по точкам продаж, настроить стоп-листы и акции, перейти в техкарту, учёт и маркировку.</p>
+          <p>У каждой сущности своя роль. Каталог хранит справочник позиций, прайс определяет правила продажи, склад показывает остатки, а меню управляет видимостью позиций на кассе.</p>
+          <ol class="workflow" aria-label="Как позиция попадает из каталога в продажу">
+            <li>Настроить разделы каталога и типы учёта.</li>
+            <li>Добавить позиции из справочника, из Excel или вручную.</li>
+            <li>Создать карточку товара или блюда и указать состав.</li>
+            <li>Добавить позицию в меню или прайс и при необходимости изменить цену.</li>
+            <li>Использовать позицию для продажи, списания, работы кухни или бара.</li>
+          </ol>
+        </div>
+        <div class="result-gallery" aria-label="Итоговые экраны Saby Presto">
+          <figure>
+            <figcaption><strong>Справочник</strong> Список позиций с поиском и фильтрами.</figcaption>
+            <a class="result-image" href="assets/saby-final-catalog.png" aria-label="Увеличить: Справочник" aria-haspopup="dialog">
+              <img src="assets/saby-final-catalog.png" width="1418" height="945" alt="Справочник в Saby Presto" loading="lazy">
+            </a>
+          </figure>
+          <figure>
+            <figcaption><strong>Все точки продаж</strong> Список точек и аналитика по каждой.</figcaption>
+            <a class="result-image" href="assets/saby-final-outlets.png" aria-label="Увеличить: Все точки продаж" aria-haspopup="dialog">
+              <img src="assets/saby-final-outlets.png" width="1440" height="960" alt="Все точки продаж в Saby Presto" loading="lazy">
+            </a>
+          </figure>
+          <figure>
+            <figcaption><strong>Конкретная точка</strong> Прайсы выбранной точки и сводная статистика продаж.</figcaption>
+            <a class="result-image" href="assets/saby-final-outlet.png" aria-label="Увеличить: Конкретная точка" aria-haspopup="dialog">
+              <img src="assets/saby-final-outlet.png" width="1440" height="960" alt="Конкретная точка в Saby Presto" loading="lazy">
+            </a>
+          </figure>
+          <figure>
+            <figcaption><strong>Конкретное меню</strong> Позиции, цены и аналитика продаж по позициям.</figcaption>
+            <a class="result-image" href="assets/saby-final-menu.png" aria-label="Увеличить: Конкретное меню" aria-haspopup="dialog">
+              <img src="assets/saby-final-menu.png" width="1418" height="945" alt="Меню доставки в Saby Presto" loading="lazy">
+            </a>
+          </figure>
+          <figure>
+            <figcaption><strong>Карточка товара</strong> Сведения о позиции и переходы к связанным настройкам.</figcaption>
+            <a class="result-image" href="assets/saby-card-design.png" aria-label="Увеличить: Карточка товара" data-screenshot-fit-width>
+              <img class="solution-card-preview" src="assets/saby-card-design.png" width="1217" height="4362" alt="Полный итоговый макет карточки Hungre Peache в правой панели." loading="lazy">
+            </a>
+          </figure>
+        </div>
+      </section>
+      <section class="section" id="comparison">
+        <h2>Было / стало</h2>
+        <div class="comparison comparison-history">
+          <article>
+            <h3>Было</h3>
+            <figure>
+              <a class="result-image" href="assets/saby-before.jpg" aria-label="Увеличить старую карточку">
+                <img src="assets/saby-before.jpg" alt="Старая карточка товара Saby" loading="lazy">
+              </a>
+              <figcaption>Состав, техпроцесс и учёт разнесены по вкладкам. Фото товара отсутствует.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>Прототип V5</h3>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-preview.png" aria-label="Увеличить быстрый просмотр V5">
+                <img src="assets/saby-v5-preview.png" width="771" height="984" alt="Быстрый просмотр коктейля Hungre Peach с ценами, наличием в меню и остатками." loading="lazy">
+              </a>
+              <figcaption><strong>Быстрый просмотр</strong> В боковой панели видны цены, остатки и настройки акции.</figcaption>
+            </figure>
+            <figure>
+              <a class="result-image" href="assets/saby-v5-card.png" aria-label="Увеличить полную карточку V5">
+                <img src="assets/saby-v5-card.png" width="1158" height="1432" alt="Полная карточка Hungre Peache в V5 с фото, ценами, остатками и вкладками внизу." loading="lazy">
+              </a>
+              <figcaption><strong>Полная карточка</strong> Добавились фото и сводка. Техкарта, учёт и характеристики остались во вкладках под основными блоками.</figcaption>
+            </figure>
+          </article>
+          <article>
+            <h3>Стало</h3>
+            <figure>
+              <a class="result-image" href="assets/saby-card-design.png" aria-label="Увеличить итоговую карточку" data-screenshot-fit-width>
+                <img class="comparison-card-preview" src="assets/saby-card-design.png" width="1217" height="4362" alt="Итоговый макет карточки Hungre Peache со всеми разделами от характеристик до связанных позиций." loading="lazy">
+              </a>
+              <figcaption>Карточка открывается поверх справочника. Из неё можно перейти к настройкам продажи, остаткам и техкарте.</figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="index.html">← Все работы</a>
+    </div>
+  </footer>
+  <script src="screenshot-viewer.js" defer></script>
+  <script type="module">
+    import GradientBlinds from './GradientBlinds.js';
+
+    GradientBlinds(document.querySelector('.hero-blinds'), {
+      gradientColors: ['#f97316', '#000000'],
+      angle: -38,
+      blindCount: 56,
+      blindMinWidth: 60,
+      spotlightRadius: 0.64,
+      shine: 0.17,
+      relief: 0.5,
+      glow: 0.4,
+      sway: 0,
+      hoverTilt: 0.6,
+      clickEffect: 'ripple',
+      noise: 0.3,
+      spotlightSoftness: 0.45,
+      spotlightOpacity: 0.8,
+    });
+  </script>
+  <script>
+    const stageList = document.querySelector('.stage-links');
+    const stageLinks = [...stageList.querySelectorAll('a')];
+    const stages = stageLinks.map(link => document.querySelector(link.hash));
+    stageList.setAttribute('role', 'tablist');
+    stageList.setAttribute('aria-label', 'Этапы кейса');
+
+    function selectStage(index) {
+      stageLinks.forEach((link, position) => {
+        const selected = position === index;
+        link.setAttribute('aria-selected', String(selected));
+        link.tabIndex = selected ? 0 : -1;
+        stages[position].hidden = !selected;
+        stages[position].classList.toggle('is-entering', selected);
+      });
+      stages[index].querySelectorAll('.result-image img').forEach(img => {
+        img.loading = 'eager';
+      });
+      const tab = stageLinks[index];
+      const bounds = stageList.getBoundingClientRect();
+      const tabBounds = tab.getBoundingClientRect();
+      if (tabBounds.left < bounds.left || tabBounds.right > bounds.right) {
+        stageList.scrollLeft += tabBounds.left - bounds.left - 4;
+      }
+    }
+
+    function syncStage() {
+      const hash = location.hash === '#result' ? '#solution' : location.hash;
+      const index = stageLinks.findIndex(link => link.hash === hash);
+      selectStage(Math.max(0, index));
+      if (index !== -1) stages[index].scrollIntoView();
+    }
+
+    stageLinks.forEach((link, index) => {
+      const panel = stages[index];
+      link.id = 'tab-' + panel.id;
+      link.setAttribute('role', 'tab');
+      link.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', link.id);
+      panel.tabIndex = 0;
+
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        selectStage(index);
+        panel.scrollIntoView();
+      });
+
+      link.addEventListener('keydown', event => {
+        const last = stageLinks.length - 1;
+        const nextIndex = {
+          ArrowLeft: index === 0 ? last : index - 1,
+          ArrowRight: index === last ? 0 : index + 1,
+          Home: 0,
+          End: last
+        }[event.key];
+        if (nextIndex === undefined && event.key !== ' ') return;
+        event.preventDefault();
+        const nextTab = stageLinks[nextIndex ?? index];
+        nextTab.click();
+        nextTab.focus({ preventScroll: true });
+      });
+    });
+    window.addEventListener('hashchange', syncStage);
+    syncStage();
+  </script>
+</body>
+</html>

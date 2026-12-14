@@ -348,3 +348,245 @@
     --cg-9: 76px;
   }
 }
+
+[data-testid="create-item"] .param-row > div {
+  min-width: 0;
+}
+
+[data-testid="create-item"] .ci-section {
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-testid="create-item"] .param-row select.sel {
+  appearance: none;
+  border-color: transparent;
+  padding-inline: 12px 32px;
+  background: transparent url("./chev-down.svg") right 8px center / 16px 16px no-repeat;
+  font-size: 14px;
+}
+
+[data-testid="create-item"] .param-row select.sel:has(option[value=""]:checked) {
+  color: var(--gr-700);
+}
+
+[data-testid="create-item"] .param-row select.sel option:not([value=""]) {
+  color: var(--gr-900);
+}
+
+[data-testid="create-item"] .ci-section:hover,
+[data-testid="create-item"] .param-row select.sel:hover {
+  background-color: var(--gr-25);
+}
+
+.ci-fractional {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.ci-fractional .cb-cell {
+  flex: 0 0 16px;
+  width: 16px;
+  padding: 0;
+}
+
+.ci-created-row {
+  background: #f3f8ff;
+  border-radius: 4px;
+  padding-inline: 12px;
+}
+
+.wiz-review-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wiz-review-item input {
+  flex: none;
+  accent-color: var(--b500);
+}
+
+.catalog-created-row,
+.catalog-created-row:hover {
+  background: #f3f8ff;
+}
+
+.add-price-step {
+  display: grid;
+  gap: 16px;
+}
+
+.add-price-summary {
+  margin: 0;
+  color: var(--gr-700);
+  font-size: 12px;
+}
+
+.add-price-options {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.add-price-options legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add-price-options .add-price-option {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.add-price-option.is-selected {
+  background: #f3f8ff;
+}
+
+.add-price-option input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--b500);
+}
+
+.add-price-fields {
+  max-height: 36vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--gr-150);
+}
+
+.add-price-fields .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(35%, 160px);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gr-150);
+}
+
+.add-price-fields .flabel {
+  color: var(--gr-700);
+  font-size: 12px;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.add-price-fields .inp {
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  text-align: right;
+}
+
+.td[data-col="tech"] > .is-link {
+  color: var(--b500);
+}
+
+.td[data-col="tech"] > .is-link:hover {
+  text-decoration: underline;
+}
+
+.add-menu-choices {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.add-menu-choices .wiz-sub {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.add-menu-choices .add-menu-option {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.inline-description-text {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--gr-900);
+  cursor: text;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.inline-description-text:hover {
+  background: var(--gr-25);
+}
+
+.inline-description-editor .desc-area {
+  min-height: 80px;
+}
+
+.inline-description-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inline-description-count {
+  margin-right: auto;
+  color: var(--gr-700);
+  font-size: 12px;
+}
+
+#sec-1 .card-th.is-pricecol,
+#sec-1 .card-td.is-pricecol {
+  justify-content: flex-start;
+  padding-inline-start: max(0px, calc(var(--cg-8) - 72px));
+  padding-inline-end: 0;
+}
+
+#sec-1 .card-td.is-pricecol .price-cell,
+#sec-1 .card-td.is-off.is-pricecol .price-cell {
+  flex: 0 1 72px;
+  width: 72px;
+  max-width: 100%;
+  justify-content: flex-start;
+  padding-inline: 0;
+  margin-inline: 0;
+}
+
+#sec-1 .card-td.is-pricecol .price-cell input {
+  field-sizing: content;
+  flex: 0 1 auto;
+  width: auto;
+  text-align: left;
+}
+
+.card-nutrition {
+  margin-top: 12px;
+}
+
+.card-nutrition .card-table {
+  padding-inline-start: var(--cg-1);
+  grid-template-columns:
+    minmax(0, var(--cg-2))
+    minmax(0, var(--cg-3))
+    minmax(0, calc(var(--cg-4) + var(--cg-5)))
+    minmax(0, calc(var(--cg-6) + var(--cg-7)))
+    minmax(0, calc(var(--cg-8) - 72px))
+    minmax(0, calc(72px + var(--cg-9)))
+    minmax(0, 1fr);
+}
+
+.card-nutrition .card-th {
+  white-space: normal;
+}

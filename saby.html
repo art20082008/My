@@ -116,7 +116,7 @@
       scroll-margin-top: 74px;
     }
     .section h2 { font-size: var(--section-heading); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; }
-    .section > p, .section > div:not(.comparison):not(.design-gallery):not(.result-gallery):not(.iteration-notes) { max-width: 76ch; }
+    .section > p, .section > div:not(.comparison):not(.comparison-topics):not(.design-gallery):not(.result-gallery):not(.iteration-notes) { max-width: 76ch; }
     .section p + p, .section p + ul { margin-top: 14px; }
     .section p, .section li, figcaption { color: var(--muted); }
     .section ul { padding-left: 1.2em; }
@@ -198,7 +198,6 @@
       margin: 0;
       padding-inline-start: 1.5em;
     }
-    .comparison-history h3 { font-size: clamp(1.15rem, 2vw, 1.4rem); }
     .iteration-notes h4 { margin: 8px 0 0; font-size: 1rem; }
     .iteration-notes p, .iteration-notes figcaption { max-width: 76ch; }
     .iteration-notes figure { max-width: 1100px; }
@@ -219,10 +218,119 @@
     .iteration-notes .iteration-detail { width: fit-content; max-width: 100%; }
     .iteration-detail img { width: auto; max-width: 100%; }
     .iteration-detail figcaption { max-width: min(100%, 56ch); }
-    .comparison-history { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-    .comparison-history article { display: grid; gap: 14px; }
-    .comparison-history figure + figure { margin-top: 6px; }
-    .comparison-card-preview { aspect-ratio: 1158 / 1432; object-fit: cover; object-position: top; }
+    .comparison-topics,
+    .comparison-topic,
+    .comparison-side {
+      display: grid;
+      gap: 16px;
+    }
+    .comparison-topics { gap: clamp(24px, 4vw, 48px); }
+    .comparison-topic + .comparison-topic {
+      padding-top: clamp(24px, 4vw, 48px);
+      border-top: 1px solid var(--line);
+    }
+    .comparison-topic h3 {
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      line-height: 1.15;
+    }
+    .comparison-topic .comparison {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(18px, 3vw, 32px);
+    }
+    .comparison-side { gap: 10px; }
+    .comparison-side h4 { font-size: 1rem; }
+    .comparison-side + .comparison-side h4 { color: var(--accent); }
+    .comparison-side figure + figure { margin-top: 6px; }
+    .comparison-crop { padding: 8px; background: #fff; border-radius: 12px; }
+    .comparison-crop-strip {
+      display: grid;
+      grid-template-columns: var(--crop-columns, minmax(0, 1fr));
+    }
+    .comparison-crop-tile {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: var(--w) / var(--h);
+    }
+    .comparison-crop-tile img {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: calc(100% * var(--source-w) / var(--w));
+      height: auto;
+      max-width: none;
+      border: 0;
+    }
+    .comparison-crop-tile img,
+    .comparison-crop:hover .comparison-crop-tile img {
+      transform: translate(
+        calc(-100% * var(--x) / var(--source-w)),
+        calc(-100% * var(--y) / var(--source-h))
+      );
+    }
+    .comparison-crop-tile.is-highlighted::after {
+      content: '';
+      position: absolute;
+      inset: var(--highlight-inset, 2px);
+      border: 2px solid #d93a19;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    @media (max-width: 760px) {
+      .comparison-topic .comparison { grid-template-columns: minmax(0, 1fr); }
+    }
+    .comparison-v6 {
+      display: grid;
+      gap: 20px;
+      padding-top: clamp(24px, 4vw, 48px);
+      border-top: 1px solid var(--line);
+    }
+    .comparison-v6 > p { max-width: 76ch; }
+    .comparison-v6 h3 {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      line-height: 1.15;
+    }
+    .comparison-v6 .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 760px) {
+      .comparison-v6 .comparison { grid-template-columns: minmax(0, 1fr); }
+    }
+    .comparison-v6 h4 { margin-bottom: 10px; }
+    .comparison-v6 .prototype-links { margin: 0; }
+    .comparison-v6 .v6-preview {
+      padding-bottom: 10px;
+      border-radius: 12px;
+      background: white;
+    }
+    .v6-crop-strip {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--columns, minmax(0, 1fr));
+    }
+    .v6-crop-tile {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: var(--w) / var(--h);
+    }
+    .v6-crop-tile img {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: calc(141800% / var(--w));
+      height: auto;
+      max-width: none;
+      border: 0;
+    }
+    .comparison-v6 .v6-crop-tile img {
+      transform: translate(calc(var(--x) * -100% / 1418), calc(var(--y) * -100% / 945));
+    }
+    .v6-crop-mark::after {
+      content: '';
+      position: absolute;
+      inset: 1px 5px;
+      border: 2px solid #d93a19;
+      border-radius: 4px;
+      pointer-events: none;
+    }
     .solution-card-preview { aspect-ratio: 1217 / 1080; object-fit: cover; object-position: top; }
     .design-gallery { grid-column: 1 / -1; display: grid; gap: 26px; }
     .design-board {
@@ -298,7 +406,7 @@
           <p class="eyebrow">Saby Presto / HoReCa</p>
           <h1>Каталог для <span>управляющего</span> рестораном</h1>
           <div class="hero-copy">
-            <p class="hero-description">Пересобрал каталог: собрал цены, остатки и настройки продажи в карточке товара и добавил аналитику продаж по точкам, прайсам и отдельным позициям.</p>
+            <p class="hero-description">Пересобрал каталог Presto: отделил справочник продуктов, товаров и блюд от меню и цен конкретных точек. В карточке товара собрал состав, остатки и условия продажи, а аналитику разделил по точкам, прайсам и позициям.</p>
             <div class="prototype-links">
               <a href="prototypes/saby/6.0.8/index.html#/points">Интерактивный прототип · версия 6.0.8 ↗</a>
               <a href="https://www.figma.com/design/TXGlwzCKLolCyCiDhz2gy2/Saby-2?node-id=0-1">Итоговые макеты в Figma ↗</a>
@@ -313,16 +421,161 @@
     </div>
     <nav class="stages" aria-label="Этапы кейса">
       <div class="stage-links wrap">
+        <a href="#comparison">Было / стало</a>
         <a href="#context">Контекст</a>
         <a href="#problem">Проблема</a>
         <a href="#research">Исследование</a>
         <a href="#design">Проектирование</a>
         <a href="#iterations">Итерации</a>
         <a href="#solution">Решение и результат</a>
-        <a href="#comparison">Было / стало</a>
       </div>
     </nav>
     <div class="wrap gallery">
+      <section class="section" id="comparison">
+        <h2>Было / стало</h2>
+        <div class="comparison-topics">
+          <article class="comparison-topic">
+            <h3>Ассортимент: что есть в системе и что продаётся</h3>
+            <div class="comparison">
+              <div class="comparison-side">
+                <h4>Было · Исходный Presto</h4>
+                <p>В каталоге были видны позиции, цены и остатки, но по строке нельзя было понять, в каком меню продаётся позиция. Чтобы проверить ассортимент конкретного меню, управляющий переходил в «Меню/Цены» через подменю «Каталог».</p>
+                <figure>
+                  <a class="result-image comparison-crop" href="assets/saby-original-catalog.png" aria-label="Увеличить исходный каталог Presto" style="--source-w:1920; --source-h:926">
+                    <span class="comparison-crop-strip" style="--crop-columns: minmax(0, 224fr) minmax(0, 158fr)">
+                      <span class="comparison-crop-tile is-highlighted" style="--x:9; --y:175; --w:224; --h:120; --highlight-inset:33% 24% 43% 17%">
+                        <img src="assets/saby-original-catalog.png" width="1920" height="926" alt="Исходный каталог Presto: пункт «Меню/Цены» слева, колонки «Цена» и «Остаток» справа" loading="lazy">
+                      </span>
+                      <span class="comparison-crop-tile is-highlighted" style="--x:1644; --y:88; --w:158; --h:120; --highlight-inset:7% 3% 70% 6%">
+                        <img src="assets/saby-original-catalog.png" width="1920" height="926" alt="" loading="lazy">
+                      </span>
+                    </span>
+                  </a>
+                </figure>
+              </div>
+              <div class="comparison-side">
+                <h4>Стало · Прототип V6</h4>
+                <p>Справочник хранит общие позиции: продукты, полуфабрикаты и блюда. Меню конкретной точки показывает, какие из них там продаются.</p>
+                <figure>
+                  <a class="result-image comparison-crop" href="assets/saby-final-menu.png" aria-label="Увеличить. Дерево справочника и точек продаж, раскрытая точка продаж 1 и заголовок «Доставка меню»" style="--source-w:1418; --source-h:945">
+                    <span class="comparison-crop-strip" style="--crop-columns: minmax(0, 214fr) minmax(0, 292fr)">
+                      <span class="comparison-crop-tile" style="--x:8; --y:152; --w:214; --h:196"><img src="assets/saby-final-menu.png" width="1418" height="945" alt="Дерево справочника и точек продаж, раскрытая точка продаж 1 и заголовок «Доставка меню»" loading="lazy"></span>
+                      <span class="comparison-crop-tile" style="--x:257; --y:26; --w:292; --h:196"><img src="assets/saby-final-menu.png" width="1418" height="945" alt="" loading="lazy"></span>
+                    </span>
+                  </a>
+                </figure>
+              </div>
+            </div>
+          </article>
+          <article class="comparison-topic">
+            <h3>Цена: к чему относится сумма</h3>
+            <div class="comparison">
+              <div class="comparison-side">
+                <h4>Было · Исходный Presto</h4>
+                <p>Цена отображалась и в каталоге, и в карточке. В карточке рядом с суммой не было указано меню, поэтому было неясно, базовая это цена или цена продажи в конкретном меню.</p>
+                <figure style="max-width:455px">
+                  <a class="result-image comparison-crop" href="assets/saby-before.jpg" aria-label="Увеличить. Карточка Lemonade Green Ice с полем «Цена 200»" style="--source-w:820; --source-h:932">
+                    <span class="comparison-crop-strip">
+                      <span class="comparison-crop-tile" style="--x:0; --y:47; --w:318; --h:105"><img src="assets/saby-before.jpg" width="820" height="932" alt="Карточка Lemonade Green Ice с полем «Цена 200»" loading="lazy"></span>
+                    </span>
+                    <span class="comparison-crop-strip" style="--crop-columns: minmax(0, 207fr) minmax(0, 111fr)">
+                      <span class="comparison-crop-tile is-highlighted" style="--x:7; --y:174; --w:207; --h:36"><img src="assets/saby-before.jpg" width="820" height="932" alt="" loading="lazy"></span>
+                      <span class="comparison-crop-tile" style="--x:214; --y:174; --w:111; --h:36"><img src="assets/saby-before.jpg" width="820" height="932" alt="" loading="lazy"></span>
+                    </span>
+                  </a>
+                </figure>
+              </div>
+              <div class="comparison-side">
+                <h4>Стало · Прототип V6</h4>
+                <p>В карточке видно, в каких точках и меню есть позиция и сколько она стоит в каждом из них. Для изменения цены управляющий выбирает нужный прайс.</p>
+                <figure style="max-width:455px">
+                  <a class="result-image comparison-crop" href="assets/saby-card-design.png" aria-label="Увеличить. Меню и цены точки продаж 1. Основное меню — 135 ₽, Доставка меню — 160 ₽" style="--source-w:1217; --source-h:4362">
+                    <span class="comparison-crop-strip">
+                      <span class="comparison-crop-tile" style="--x:278; --y:664; --w:332; --h:58"><img src="assets/saby-card-design.png" width="1217" height="4362" alt="Меню и цены точки продаж 1. Основное меню — 135 ₽, Доставка меню — 160 ₽" loading="lazy"></span>
+                    </span>
+                    <span class="comparison-crop-strip" style="--crop-columns: minmax(0, 226fr) minmax(0, 106fr)">
+                      <span class="comparison-crop-tile" style="--x:278; --y:722; --w:226; --h:160"><img src="assets/saby-card-design.png" width="1217" height="4362" alt="" loading="lazy"></span>
+                      <span class="comparison-crop-tile" style="--x:832; --y:722; --w:106; --h:160"><img src="assets/saby-card-design.png" width="1217" height="4362" alt="" loading="lazy"></span>
+                    </span>
+                  </a>
+                </figure>
+              </div>
+            </div>
+          </article>
+          <article class="comparison-topic">
+            <h3>Продажи: где смотреть статистику</h3>
+            <div class="comparison">
+              <div class="comparison-side">
+                <h4>Было · Исходный Presto</h4>
+                <p>Статистики по товару не было в его карточке, а статистики по точке — на странице точки. За этими данными управляющий переходил в отдельную вкладку.</p>
+              </div>
+              <div class="comparison-side">
+                <h4>Стало · Прототип V6</h4>
+                <p>На странице точки видна статистика по её прайсам, в прайсе — по позициям, а в карточке товара можно посмотреть продажи этого товара по точкам или прайсам.</p>
+                <figure>
+                  <a class="result-image comparison-crop" href="assets/saby-final-outlet.png" aria-label="Увеличить. Период статистики, выручка и заказы по прайсам точки продаж 1" style="--source-w:1440; --source-h:960">
+                    <span class="comparison-crop-strip">
+                      <span class="comparison-crop-tile" style="--x:1110; --y:137; --w:360; --h:48"><img src="assets/saby-final-outlet.png" width="1440" height="960" alt="Период статистики, выручка и заказы по прайсам точки продаж 1" loading="lazy"></span>
+                    </span>
+                    <span class="comparison-crop-strip" style="--crop-columns: minmax(0, 154fr) minmax(0, 206fr)">
+                      <span class="comparison-crop-tile" style="--x:300; --y:196; --w:154; --h:161"><img src="assets/saby-final-outlet.png" width="1440" height="960" alt="" loading="lazy"></span>
+                      <span class="comparison-crop-tile" style="--x:985; --y:196; --w:206; --h:161"><img src="assets/saby-final-outlet.png" width="1440" height="960" alt="" loading="lazy"></span>
+                    </span>
+                  </a>
+                  <figcaption>Пример из прототипа. Статистика по прайсам точки.</figcaption>
+                </figure>
+                <figure>
+                  <a class="result-image comparison-crop" href="assets/saby-card-design.png" aria-label="Увеличить. Продажи товара. Переключатель «Аналитика по точкам / Аналитика по прайсам»" style="--source-w:1217; --source-h:4362">
+                    <span class="comparison-crop-strip">
+                      <span class="comparison-crop-tile" style="--x:278; --y:2960; --w:378; --h:139"><img src="assets/saby-card-design.png" width="1217" height="4362" alt="Продажи товара. Переключатель «Аналитика по точкам / Аналитика по прайсам»" loading="lazy"></span>
+                    </span>
+                  </a>
+                  <figcaption>Пример из прототипа. Продажи товара по точкам или прайсам.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+        </div>
+        <section class="comparison-v6" aria-labelledby="comparison-v6-title">
+          <h3 id="comparison-v6-title">Как устроен каталог в V6</h3>
+          <p>Одна позиция в двух контекстах: „Медовик“ в справочнике и тот же „Медовик“ в меню доставки за 350 ₽.</p>
+          <div class="comparison">
+            <figure>
+              <h4>Справочник: что есть в системе</h4>
+              <a class="result-image v6-preview" href="assets/saby-final-catalog.png" aria-label="Увеличить: Справочник: что есть в системе">
+                <span class="v6-crop-strip"><span class="v6-crop-tile" style="--x:260; --y:26; --w:520; --h:90"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="Справочник. Торт «Медовик» (кусок 110 г), блюдо, порция, признак «Скоропорт», ссылка на техкарту." loading="lazy"></span></span>
+                <span class="v6-crop-strip" style="--columns: minmax(0, 246fr) minmax(0, 94fr) minmax(0, 88fr) minmax(0, 92fr)">
+                  <span class="v6-crop-tile" style="--x:304; --y:200; --w:246; --h:37"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:710; --y:200; --w:94; --h:37"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:910; --y:200; --w:88; --h:37"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:1100; --y:200; --w:92; --h:37"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                </span>
+                <span class="v6-crop-strip v6-crop-mark" style="--columns: minmax(0, 246fr) minmax(0, 94fr) minmax(0, 88fr) minmax(0, 92fr)">
+                  <span class="v6-crop-tile" style="--x:376; --y:787; --w:246; --h:42"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:710; --y:787; --w:94; --h:42"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:910; --y:787; --w:88; --h:42"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                  <span class="v6-crop-tile" style="--x:1100; --y:787; --w:92; --h:42"><img src="assets/saby-final-catalog.png" width="1418" height="945" alt="" loading="lazy"></span>
+                </span>
+              </a>
+              <figcaption>«Медовик» хранится в справочнике как блюдо. Здесь видны его тип, признаки и переход к техкарте.</figcaption>
+            </figure>
+            <figure>
+              <h4>Меню: где и по какой цене продаётся</h4>
+              <a class="result-image v6-preview" href="assets/saby-final-menu.png" aria-label="Увеличить: Меню: где и по какой цене продаётся">
+                <span class="v6-crop-strip"><span class="v6-crop-tile" style="--x:260; --y:26; --w:520; --h:90"><img src="assets/saby-final-menu.png" width="1418" height="945" alt="Доставка меню точки продаж 1. Торт «Медовик» (кусок 110 г) стоит 350 ₽." loading="lazy"></span></span>
+                <span class="v6-crop-strip">
+                  <span class="v6-crop-tile" style="--x:260; --y:197; --w:520; --h:37"><img src="assets/saby-final-menu.png" width="1418" height="945" alt="" loading="lazy"></span>
+                </span>
+                <span class="v6-crop-strip v6-crop-mark">
+                  <span class="v6-crop-tile" style="--x:260; --y:504; --w:520; --h:42"><img src="assets/saby-final-menu.png" width="1418" height="945" alt="" loading="lazy"></span>
+                </span>
+              </a>
+              <figcaption>Тот же «Медовик» добавлен в меню доставки точки продаж 1. Цена в этом меню: 350 ₽.</figcaption>
+            </figure>
+          </div>
+          <p class="prototype-links"><a href="prototypes/saby/6.0.8/index.html#/points/p1/menu/delivery">Открыть меню доставки в прототипе V6 ↗</a></p>
+        </section>
+      </section>
       <section class="section" id="context">
         <h2>Контекст</h2>
         <div>
@@ -763,8 +1016,8 @@
           </figure>
           <figure>
             <figcaption><strong>Конкретное меню</strong> Позиции, цены и аналитика продаж по позициям.</figcaption>
-            <a class="result-image" href="assets/saby-final-menu.png" aria-label="Увеличить: Конкретное меню" aria-haspopup="dialog">
-              <img src="assets/saby-final-menu.png" width="1418" height="945" alt="Меню доставки в Saby Presto" loading="lazy">
+            <a class="result-image" href="assets/saby-solution-delivery-menu.png" aria-label="Увеличить: Конкретное меню" aria-haspopup="dialog">
+              <img src="assets/saby-solution-delivery-menu.png" width="1523" height="834" alt="Меню доставки в Saby Presto" loading="lazy">
             </a>
           </figure>
           <figure>
@@ -773,44 +1026,6 @@
               <img class="solution-card-preview" src="assets/saby-card-design.png" width="1217" height="4362" alt="Полный итоговый макет карточки Hungre Peache в правой панели." loading="lazy">
             </a>
           </figure>
-        </div>
-      </section>
-      <section class="section" id="comparison">
-        <h2>Было / стало</h2>
-        <div class="comparison comparison-history">
-          <article>
-            <h3>Было</h3>
-            <figure>
-              <a class="result-image" href="assets/saby-before.jpg" aria-label="Увеличить старую карточку">
-                <img src="assets/saby-before.jpg" alt="Старая карточка товара Saby" loading="lazy">
-              </a>
-              <figcaption>Состав, техпроцесс и учёт разнесены по вкладкам. Фото товара отсутствует.</figcaption>
-            </figure>
-          </article>
-          <article>
-            <h3>Прототип V5</h3>
-            <figure>
-              <a class="result-image" href="assets/saby-v5-preview.png" aria-label="Увеличить быстрый просмотр V5">
-                <img src="assets/saby-v5-preview.png" width="771" height="984" alt="Быстрый просмотр коктейля Hungre Peach с ценами, наличием в меню и остатками." loading="lazy">
-              </a>
-              <figcaption><strong>Быстрый просмотр</strong> В боковой панели видны цены, остатки и настройки акции.</figcaption>
-            </figure>
-            <figure>
-              <a class="result-image" href="assets/saby-v5-card.png" aria-label="Увеличить полную карточку V5">
-                <img src="assets/saby-v5-card.png" width="1158" height="1432" alt="Полная карточка Hungre Peache в V5 с фото, ценами, остатками и вкладками внизу." loading="lazy">
-              </a>
-              <figcaption><strong>Полная карточка</strong> Добавились фото и сводка. Техкарта, учёт и характеристики остались во вкладках под основными блоками.</figcaption>
-            </figure>
-          </article>
-          <article>
-            <h3>Стало</h3>
-            <figure>
-              <a class="result-image" href="assets/saby-card-design.png" aria-label="Увеличить итоговую карточку" data-screenshot-fit-width>
-                <img class="comparison-card-preview" src="assets/saby-card-design.png" width="1217" height="4362" alt="Итоговый макет карточки Hungre Peache со всеми разделами от характеристик до связанных позиций." loading="lazy">
-              </a>
-              <figcaption>Карточка открывается поверх справочника. Из неё можно перейти к настройкам продажи, остаткам и техкарте.</figcaption>
-            </figure>
-          </article>
         </div>
       </section>
     </div>
